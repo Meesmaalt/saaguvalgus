@@ -4,7 +4,7 @@ export type Language = 'et' | 'en';
 
 export const SITE_CONTENT_EN: SiteContent = {
   brandName: 'Saagu Valgus',
-  brandTagline: 'Answers to life\'s core questions, spiritual truth, life-transforming testimonies, warning tract, and prayers.',
+  brandTagline: 'Kas oled kunagi mõelnud nõiduse, jooga ja new age\'i tegeliku olemuse üle? Elumuutvad tunnistused, hoiatav trükis ja palved.',
   contactEmail: 'info@saaguvalgus.eu',
   heroBadge: 'Light or darkness?',
   heroTitle: 'Light or',
@@ -354,8 +354,8 @@ export const UI_TRANSLATIONS = {
     langName: 'Eesti',
     switchLang: 'Muuda keelt',
     nav: {
-      topics: 'Põhiküsimused',
-      cleanHome: 'Puhas kodu',
+      topics: 'Küsimused',
+      cleanHome: 'Hoia oma kodu puhas!',
       testimonials: 'Tunnistused',
       books: 'Hoiatav trükis',
       support: 'Toeta',
@@ -365,16 +365,16 @@ export const UI_TRANSLATIONS = {
       admin: 'Admin'
     },
     hero: {
-      read3Questions: 'Loe 3 põhiküsimust',
-      viewBooks: 'Vaata raamatuid & trükiseid',
-      listenVerses: 'Kuula piiblisalme',
+      read3Questions: 'Loe küsimusi',
+      viewBooks: 'Hoiatav trükis',
+      listenVerses: 'Piiblisalmid',
       stopAudio: 'Peata heli',
-      audioReader: 'Helilugeja (Piiblisalmid)',
-      playingVerse: 'Esitatakse salmi:'
+      audioReader: 'Piiblisalmid',
+      playingVerse: 'Salm:'
     },
     questions: {
-      badge: 'Elulised vaimulikud teemad',
-      title: '3 Suurt Põhiküsimust',
+      badge: '',
+      title: '',
       subtitle: 'Tõde okultismi, nõiduse, jooga ja new age vaimsuse kohta Jumala Sõna valguses.',
       biblicalVerses: 'Piiblisalmid ja viited:',
       practicalSteps: 'Mida teha? Praktilised sammud:',
@@ -393,9 +393,9 @@ export const UI_TRANSLATIONS = {
       collapse: 'Peida lugu'
     },
     books: {
-      badge: 'Kirjandus ja tellimine',
-      title: 'Kirjastuse raamatud',
-      subtitle: 'Väljaanded, mis avavad silmi ja kinnitavad usku.',
+      badge: 'Hoiatav trükis',
+      title: 'Hoiatav trükis',
+      subtitle: '',
       preOrder: 'Ettetellimine',
       order: 'Telli raamat',
       preOrderNote: 'Ettetellimisel',
@@ -432,13 +432,13 @@ export const UI_TRANSLATIONS = {
     },
     contact: {
       badge: 'Kontakt',
-      title: 'Võta ühendust',
-      subtitle: 'Kirjuta meile, kui soovid jagada oma tunnistust, küsida hoiatava trükise kohta või palvetuge.',
+      title: 'Kontakt',
+      subtitle: '',
       emailTitle: 'E-post',
       emailSub: 'Otsene kontakt',
       copyEmail: 'Kopeeri e-post',
       copiedEmail: 'Kopeeritud!',
-      responseTime: 'Vastame kirjadele tavaliselt 1–2 tööpäeva jooksul.',
+      responseTime: '',
       formSuccess: 'Täname kirjutamast! Sinu sõnum on saadetud.',
       sendAnother: 'Saada teine kiri',
       nameLabel: 'Nimi',
@@ -446,7 +446,7 @@ export const UI_TRANSLATIONS = {
       emailLabel: 'E-post',
       emailPlaceholder: 'sinu@email.ee',
       msgLabel: 'Sõnum',
-      msgPlaceholder: 'Kirjuta oma küsimus, tunnistus või palvesoov siia...',
+      msgPlaceholder: 'Kirjuta oma sõnum siia...',
       sendBtn: 'Saada sõnum',
       sending: 'Saadan...'
     },
@@ -491,7 +491,7 @@ export const UI_TRANSLATIONS = {
       document: 'Dokument:'
     },
     footer: {
-      tagline: 'Vastused elu põhiküsimustele, elumuutvad tunnistused, hoiatav trükis ja palved.',
+      tagline: 'Tõestisündinud tunnistused, hoiatav trükis ja palved.',
       rights: 'Kõik õigused kaitstud.',
       adminLink: 'Admin',
       backToTop: 'Tagasi üles'
@@ -502,7 +502,7 @@ export const UI_TRANSLATIONS = {
     switchLang: 'Switch language',
     nav: {
       topics: 'Questions',
-      cleanHome: 'Clean Home',
+      cleanHome: 'Keep Your Home Clean!',
       testimonials: 'Testimonies',
       books: 'Warning Tract',
       support: 'Support',
@@ -579,13 +579,13 @@ export const UI_TRANSLATIONS = {
     },
     contact: {
       badge: 'Contact',
-      title: 'Get in Touch',
-      subtitle: 'Write to us if you would like to share your testimony, ask about the warning tract, or request prayer.',
+      title: 'Contact',
+      subtitle: '',
       emailTitle: 'Email',
       emailSub: 'Direct contact',
       copyEmail: 'Copy Email',
       copiedEmail: 'Copied!',
-      responseTime: 'We usually respond to messages within 1–2 business days.',
+      responseTime: '',
       formSuccess: 'Thank you for writing! Your message has been sent.',
       sendAnother: 'Send another message',
       nameLabel: 'Your Name',
@@ -593,7 +593,7 @@ export const UI_TRANSLATIONS = {
       emailLabel: 'Email Address',
       emailPlaceholder: 'you@email.com',
       msgLabel: 'Message',
-      msgPlaceholder: 'Write your question, testimony, or prayer request here...',
+      msgPlaceholder: 'Write your message here...',
       sendBtn: 'Send Message',
       sending: 'Sending...'
     },
@@ -638,7 +638,7 @@ export const UI_TRANSLATIONS = {
       document: 'Document:'
     },
     footer: {
-      tagline: 'Answers to life\'s core questions, testimonies, warning tract, and prayers.',
+      tagline: 'Testimonies, warning tract, and prayers.',
       rights: 'All rights reserved.',
       adminLink: 'Admin',
       backToTop: 'Back to Top'

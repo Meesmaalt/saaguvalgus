@@ -2,7 +2,7 @@ import { SiteContent, PublicationItem, OrderItem, ContactMessage } from './types
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
   brandName: 'Saagu Valgus',
-  brandTagline: 'Vastused elu põhiküsimustele, elumuutvad tunnistused, hoiatav trükis ja palved.',
+  brandTagline: 'Kas oled kunagi mõelnud nõiduse, jooga ja new age\'i tegeliku olemuse üle? Tõestisündinud tunnistused, hoiatav trükis ja palved.',
   contactEmail: 'info@saaguvalgus.eu',
   heroBadge: 'Valgus või pimedus?',
   heroTitle: 'Valgus või',
@@ -442,7 +442,7 @@ Meie igapäevast leiba anna meile tänapäev, ja anna meile andeks meie võlad, 
   googleAnalyticsId: '',
   maxHomepageBooks: 0,
   metaTitle: 'Saagu Valgus | Valgus või pimedus?',
-  metaDescription: 'Vastused elu põhiküsimustele, vaimulik tõde, elumuutvad tunnistused, vabanemine nõidusest ja new age\'ist, hoiatav trükis ning palved.'
+  metaDescription: 'Kas oled kunagi mõelnud nõiduse, jooga ja new age\'i tegeliku olemuse üle? Tõestisündinud tunnistused, hoiatav trükis ja palved.'
 };
 
 export const INITIAL_PUBLICATIONS: PublicationItem[] = [];

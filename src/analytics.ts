@@ -1,4 +1,4 @@
-// Google Analytics 4 (GA4) integration utility for Kirjastus Saagu Valgus
+// Google Analytics 4 (GA4) integration utility for Saagu Valgus
 
 declare global {
   interface Window {

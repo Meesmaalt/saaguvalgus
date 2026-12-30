@@ -3,8 +3,6 @@ import {
   Mail,
   Check,
   Copy,
-  Volume2,
-  VolumeX,
   Lock,
   FileText,
   Eye,
@@ -15,13 +13,13 @@ import {
   ExternalLink,
   Menu,
   X,
-  ArrowRight
+  ArrowRight,
+  Link2
 } from 'lucide-react';
 import { INITIAL_SITE_CONTENT, INITIAL_PUBLICATIONS } from './data';
 import { SiteContent, OrderItem, ContactMessage, PublicationItem } from './types';
 import { AdminDashboard } from './AdminDashboard';
 import { PublicationsModal } from './PublicationsModal';
-import { LegalModal, LegalTab } from './LegalModal';
 import { BrandLogo } from './BrandLogo';
 import { api } from './api';
 import { normalizeDesign, designStyle } from './design';
@@ -35,7 +33,8 @@ const ORANGE_BIBLE_PHOTO = '/assets/aistudio/1000106753_7c048bd7.jpg';
 const MATTHEW_CARD_PHOTO = '/assets/aistudio/1000106754_2d4a0f8d.jpg';
 const JAMES_MAGNET_PHOTO = '/assets/aistudio/1000106755_6e775a48.jpg';
 
-const STORAGE_KEY = 'saaguvalgus_site_content_v11';
+const SITE_PUBLIC_URL = 'https://saaguvalgus.eu';
+const STORAGE_KEY = 'saaguvalgus_site_content_v12';
 const ADMIN_SESSION_KEY = 'saaguvalgus_admin_session_v1';
 const LANG_STORAGE_KEY = 'saaguvalgus_lang';
 
@@ -79,7 +78,7 @@ const renderAuthorParagraphs = (fullText: string) => {
   if (!fullText) return null;
   const paragraphs = fullText.split(/\n\s*\n/);
   return (
-    <div className="reading-prose space-y-5 font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.82] text-[#2B2824]">
+    <div className="reading-prose space-y-5 font-serif text-[1.09375rem] sm:text-[1.15625rem] leading-[1.8] text-[#1E1E1B]">
       {paragraphs.map((p, idx) => {
         const trimmed = p.trim();
         if (!trimmed) return null;
@@ -87,14 +86,14 @@ const renderAuthorParagraphs = (fullText: string) => {
           return (
             <blockquote
               key={idx}
-              className="my-7 py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.225rem] leading-[1.7] text-[#16472A]"
+              className="my-7 py-5 border-y border-[#D6D0C4] font-serif italic text-[1.15625rem] sm:text-[1.25rem] leading-[1.68] text-[#0F4F2B] font-medium"
             >
               {trimmed}
             </blockquote>
           );
         }
         return (
-          <p key={idx} className="text-[#2B2824]">
+          <p key={idx} className="text-[#1E1E1B]">
             {trimmed}
           </p>
         );
@@ -109,21 +108,21 @@ const renderTestimonyParagraphs = (fullStory: string, isExpanded: boolean) => {
   const visibleParagraphs = isExpanded ? rawParagraphs : rawParagraphs.slice(0, 4);
 
   return (
-    <div className="reading-prose space-y-5 font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.84] text-[#2B2824]">
+    <div className="reading-prose space-y-5 font-serif text-[1.09375rem] sm:text-[1.15625rem] leading-[1.82] text-[#1E1E1B]">
       {visibleParagraphs.map((p, idx) => {
         const trimmed = p.trim();
         if (isScriptureParagraph(trimmed)) {
           return (
             <blockquote
               key={idx}
-              className="my-7 py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.2rem] leading-[1.7] text-[#16472A]"
+              className="my-7 py-5 border-y border-[#D6D0C4] font-serif italic text-[1.15625rem] sm:text-[1.225rem] leading-[1.68] text-[#0F4F2B] font-medium"
             >
               {trimmed}
             </blockquote>
           );
         }
         return (
-          <p key={idx} className={idx === 0 ? 'drop-cap text-[#2B2824]' : 'text-[#2B2824]'}>
+          <p key={idx} className={idx === 0 ? 'drop-cap text-[#1E1E1B]' : 'text-[#1E1E1B]'}>
             {trimmed}
           </p>
         );
@@ -151,9 +150,9 @@ const PhotoFrame: React.FC<{
 
   return (
     <figure className={`m-0 ${className}`}>
-      <div className={`w-full overflow-hidden bg-[#ECE7DE] border border-[#E2DDD3] ${aspectClass}`}>
+      <div className={`w-full overflow-hidden bg-[#ECE7DE] border border-[#D6D0C4] ${aspectClass}`}>
         {failed ? (
-          <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm font-serif italic text-[#5A5650]">
+          <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm font-serif italic text-[#3D3A34]">
             {caption || alt}
           </div>
         ) : (
@@ -168,7 +167,7 @@ const PhotoFrame: React.FC<{
         )}
       </div>
       {caption && (
-        <figcaption className="mt-2.5 text-[0.8125rem] font-serif italic text-[#5A5650] leading-snug">
+        <figcaption className="mt-3 text-[0.9rem] font-serif italic text-[#3D3A34] leading-snug">
           {caption}
         </figcaption>
       )}
@@ -341,24 +340,15 @@ export default function App() {
   const saveQueue = useRef(Promise.resolve());
   const saveRevision = useRef(0);
 
-  const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
-  const [legalModalTab, setLegalModalTab] = useState<LegalTab>('privacy');
-
-  const openLegalModal = (tab: LegalTab) => {
-    setLegalModalTab(tab);
-    setIsLegalModalOpen(true);
-  };
-
   const [activeCentralQuestion, setActiveCentralQuestion] = useState<string>('noidade-selgeltnagijate-vagi');
 
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedSiteLink, setCopiedSiteLink] = useState(false);
   const [copiedPrayer, setCopiedPrayer] = useState(false);
   const [copiedLordPrayer, setCopiedLordPrayer] = useState(false);
   const [copiedIban, setCopiedIban] = useState(false);
   const [copiedPaypal, setCopiedPaypal] = useState(false);
   const [isTestimonyExpanded, setIsTestimonyExpanded] = useState<boolean>(false);
-  const [isSpeaking, setIsSpeaking] = useState(false);
-  const [isSpeakingLordPrayer, setIsSpeakingLordPrayer] = useState(false);
   const [formSent, setFormSent] = useState(false);
   const [formError, setFormError] = useState('');
   const [isSendingForm, setIsSendingForm] = useState(false);
@@ -588,13 +578,6 @@ export default function App() {
     }
   };
 
-  useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    };
-  }, []);
 
   const scrollTo = (id: string) => {
     setMobileNavOpen(false);
@@ -659,41 +642,14 @@ export default function App() {
     }
   };
 
-  const toggleSpeech = () => {
-    if ('speechSynthesis' in window) {
-      setIsSpeakingLordPrayer(false);
-      if (isSpeaking) {
-        window.speechSynthesis.cancel();
-        setIsSpeaking(false);
-      } else {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(activeContent.salvationPrayerText);
-        utterance.lang = lang === 'en' ? 'en-US' : 'et-EE';
-        utterance.rate = 0.9;
-        utterance.onend = () => setIsSpeaking(false);
-        utterance.onerror = () => setIsSpeaking(false);
-        window.speechSynthesis.speak(utterance);
-        setIsSpeaking(true);
-      }
-    }
-  };
-
-  const toggleSpeechLordPrayer = () => {
-    if ('speechSynthesis' in window) {
-      setIsSpeaking(false);
-      if (isSpeakingLordPrayer) {
-        window.speechSynthesis.cancel();
-        setIsSpeakingLordPrayer(false);
-      } else {
-        window.speechSynthesis.cancel();
-        const utterance = new SpeechSynthesisUtterance(activeContent.lordPrayer.text);
-        utterance.lang = lang === 'en' ? 'en-US' : 'et-EE';
-        utterance.rate = 0.9;
-        utterance.onend = () => setIsSpeakingLordPrayer(false);
-        utterance.onerror = () => setIsSpeakingLordPrayer(false);
-        window.speechSynthesis.speak(utterance);
-        setIsSpeakingLordPrayer(true);
-      }
+  const handleCopySiteLink = async () => {
+    try {
+      await copyText(SITE_PUBLIC_URL);
+      setCopiedSiteLink(true);
+      showNotice(lang === 'en' ? `Copied: ${SITE_PUBLIC_URL}` : `Link kopeeritud: ${SITE_PUBLIC_URL}`);
+      setTimeout(() => setCopiedSiteLink(false), 2500);
+    } catch (error) {
+      showNotice((error as Error).message);
     }
   };
 
@@ -702,22 +658,22 @@ export default function App() {
   if (isAdminView) {
     if (!isAdminAuthenticated) {
       return (
-        <div className="min-h-screen bg-[#FBF9F5] flex flex-col items-center justify-center p-4">
-          <div className="bg-white border border-[#E2DDD3] p-8 sm:p-10 max-w-md w-full space-y-6 text-center">
-            <div className="w-11 h-11 bg-[#16472A] text-white flex items-center justify-center mx-auto">
+        <div className="min-h-screen bg-[#FAF8F4] flex flex-col items-center justify-center p-4">
+          <div className="bg-white border border-[#D6D0C4] p-8 sm:p-10 max-w-md w-full space-y-6 text-center">
+            <div className="w-11 h-11 bg-[#0F4F2B] text-white flex items-center justify-center mx-auto">
               <Lock className="w-5 h-5" />
             </div>
 
             <div className="space-y-1">
-              <h2 className="text-3xl font-editorial font-semibold text-[#1F1D1A]">
+              <h2 className="text-3xl font-editorial font-semibold text-[#141413]">
                 {lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}
               </h2>
-              <p className="text-xs text-[#5A5650] font-sans">Admin</p>
+              <p className="text-xs text-[#3D3A34] font-sans">Admin</p>
             </div>
 
             <form onSubmit={handleAdminLogin} className="space-y-4 text-left">
               <div>
-                <label className="block text-xs font-medium text-[#1F1D1A] mb-1.5">
+                <label className="block text-xs font-medium text-[#141413] mb-1.5">
                   Admin parool
                 </label>
                 <div className="relative">
@@ -729,13 +685,13 @@ export default function App() {
                       setAdminPasswordInput(e.target.value);
                       if (adminAuthError) setAdminAuthError(false);
                     }}
-                    className="w-full pl-3.5 pr-11 py-2.5 border border-[#D4CEC2] text-sm focus:border-[#16472A] focus:outline-none bg-[#FBF9F5]"
+                    className="w-full pl-3.5 pr-11 py-2.5 border border-[#D4CEC2] text-sm focus:border-[#0F4F2B] focus:outline-none bg-[#FAF8F4]"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#5A5650] hover:text-[#1F1D1A] cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#3D3A34] hover:text-[#141413] cursor-pointer"
                     aria-label={showPassword ? 'Peida parool' : 'Näita parooli'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -751,16 +707,16 @@ export default function App() {
               <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full py-2.5 bg-[#16472A] hover:bg-[#113821] text-white font-medium text-sm transition-colors cursor-pointer"
+                className="w-full py-2.5 bg-[#0F4F2B] hover:bg-[#0B3C20] text-white font-medium text-sm transition-colors cursor-pointer"
               >
                 {isLoggingIn ? 'Kontrollin...' : 'Logi sisse'}
               </button>
             </form>
 
-            <div className="pt-4 border-t border-[#E2DDD3]">
+            <div className="pt-4 border-t border-[#D6D0C4]">
               <button
                 onClick={closeAdmin}
-                className="text-xs text-[#5A5650] hover:text-[#16472A] cursor-pointer"
+                className="text-xs text-[#3D3A34] hover:text-[#0F4F2B] cursor-pointer"
               >
                 ← Tagasi lehele
               </button>
@@ -805,15 +761,15 @@ export default function App() {
       style={designStyle(design)}
       data-body-font={design.bodyFont}
       data-heading-font={design.headingFont}
-      className="min-h-screen bg-[#FBF9F5] text-[#1F1D1A] flex flex-col font-sans selection:bg-[#16472A]/15 selection:text-[#16472A] relative overflow-x-hidden public-site"
+      className="min-h-screen bg-[#FAF8F4] text-[#141413] flex flex-col font-sans selection:bg-[#0F4F2B]/15 selection:text-[#0F4F2B] relative overflow-x-hidden public-site"
     >
       <a href="#kusimused" className="skip-link">
         {lang === 'en' ? 'Skip to content' : 'Liigu sisuni'}
       </a>
 
-      {/* Quiet Editorial Top Bar — 3 clean zones */}
-      <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-sm border-b border-[#E2DDD3]">
-        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-[4.5rem] site-header-inner flex items-center justify-between gap-4 lg:gap-8">
+      {/* Editorial Top Bar — 3 clean zones, stronger contrast */}
+      <header className="sticky top-0 z-40 bg-[#FAF8F4]/95 backdrop-blur-sm border-b border-[#D6D0C4]">
+        <div className="max-w-[1180px] mx-auto px-5 sm:px-8 h-[4.75rem] site-header-inner flex items-center justify-between gap-4 lg:gap-8">
           {/* Zone 1: Clean single-line wordmark */}
           <a href="#" className="hover:opacity-80 transition-opacity shrink-0">
             <BrandLogo size="md" />
@@ -822,41 +778,41 @@ export default function App() {
           {/* Zone 2: Concise single-line navigation links */}
           <nav
             aria-label={lang === 'en' ? 'Main navigation' : 'Peamenüü'}
-            className="hidden md:flex items-center gap-6 lg:gap-7 text-[0.875rem] font-medium text-[#3F3B36]"
+            className="hidden md:flex items-center gap-6 lg:gap-7 text-[0.9375rem] font-semibold text-[#1E1E1B]"
           >
-            <button onClick={() => scrollTo('kusimused')} className="nav-link hover:text-[#16472A] cursor-pointer">
+            <button onClick={() => scrollTo('kusimused')} className="nav-link hover:text-[#0F4F2B] cursor-pointer">
               {t.nav.topics}
             </button>
-            <button onClick={() => scrollTo('tunnistused')} className="nav-link hover:text-[#16472A] cursor-pointer">
+            <button onClick={() => scrollTo('tunnistused')} className="nav-link hover:text-[#0F4F2B] cursor-pointer">
               {t.nav.testimonials}
             </button>
-            <button onClick={() => scrollTo('paastepalve')} className="nav-link hover:text-[#16472A] cursor-pointer">
+            <button onClick={() => scrollTo('paastepalve')} className="nav-link hover:text-[#0F4F2B] cursor-pointer">
               {t.nav.prayer}
             </button>
-            <button onClick={() => scrollTo('toetus')} className="nav-link hover:text-[#16472A] cursor-pointer">
+            <button onClick={() => scrollTo('toetus')} className="nav-link hover:text-[#0F4F2B] cursor-pointer">
               {t.nav.support}
             </button>
-            <button onClick={() => scrollTo('kontakt')} className="nav-link hover:text-[#16472A] cursor-pointer">
+            <button onClick={() => scrollTo('kontakt')} className="nav-link hover:text-[#0F4F2B] cursor-pointer">
               {t.nav.contact}
             </button>
           </nav>
 
           {/* Zone 3: Language switcher + prominent Warning Tract CTA */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="hidden sm:flex items-center text-xs text-[#5A5650] gap-1.5 mr-1">
+            <div className="hidden sm:flex items-center text-[0.8125rem] text-[#3D3A34] gap-1.5 mr-1">
               <button
                 onClick={() => handleSetLanguage('et')}
                 className={`cursor-pointer whitespace-nowrap px-1 py-0.5 transition-colors ${
-                  lang === 'et' ? 'text-[#16472A] font-semibold underline underline-offset-4' : 'hover:text-[#1F1D1A]'
+                  lang === 'et' ? 'text-[#0F4F2B] font-bold underline underline-offset-4' : 'hover:text-[#141413]'
                 }`}
               >
                 ET
               </button>
-              <span aria-hidden="true" className="text-[#C8C1B4]">/</span>
+              <span aria-hidden="true" className="text-[#B8B0A2]">/</span>
               <button
                 onClick={() => handleSetLanguage('en')}
                 className={`cursor-pointer whitespace-nowrap px-1 py-0.5 transition-colors ${
-                  lang === 'en' ? 'text-[#16472A] font-semibold underline underline-offset-4' : 'hover:text-[#1F1D1A]'
+                  lang === 'en' ? 'text-[#0F4F2B] font-bold underline underline-offset-4' : 'hover:text-[#141413]'
                 }`}
               >
                 EN
@@ -865,9 +821,9 @@ export default function App() {
 
             <button
               onClick={() => setIsPublicationsOpen(true)}
-              className="px-4 py-2 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] text-[0.8125rem] sm:text-[0.875rem] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-2"
+              className="px-4 py-2.5 bg-[#0F4F2B] hover:bg-[#0B3C20] text-[#FAF8F4] text-[0.875rem] font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-2"
             >
-              <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+              <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t.nav.publications}</span>
             </button>
 
@@ -895,7 +851,7 @@ export default function App() {
                 setMobileNavOpen(false);
                 setIsPublicationsOpen(true);
               }}
-              className="font-medium text-[#16472A] cursor-pointer"
+              className="font-medium text-[#0F4F2B] cursor-pointer"
             >
               {t.nav.publications}
             </button>
@@ -911,17 +867,17 @@ export default function App() {
                 {label}
               </a>
             ))}
-            <div className="col-span-2 flex items-center gap-3 pt-2.5 text-xs text-[#5A5650]">
+            <div className="col-span-2 flex items-center gap-3 pt-2.5 text-xs text-[#3D3A34]">
               <button
                 onClick={() => handleSetLanguage('et')}
-                className={`border-0 py-1 cursor-pointer ${lang === 'et' ? 'text-[#16472A] font-semibold underline underline-offset-4' : ''}`}
+                className={`border-0 py-1 cursor-pointer ${lang === 'et' ? 'text-[#0F4F2B] font-semibold underline underline-offset-4' : ''}`}
               >
                 Eesti
               </button>
               <span aria-hidden="true" className="text-[#C8C1B4]">/</span>
               <button
                 onClick={() => handleSetLanguage('en')}
-                className={`border-0 py-1 cursor-pointer ${lang === 'en' ? 'text-[#16472A] font-semibold underline underline-offset-4' : ''}`}
+                className={`border-0 py-1 cursor-pointer ${lang === 'en' ? 'text-[#0F4F2B] font-semibold underline underline-offset-4' : ''}`}
               >
                 English
               </button>
@@ -933,39 +889,30 @@ export default function App() {
       {actionNotice && (
         <div
           role="status"
-          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1F1D1A] text-[#FBF9F5] px-5 py-2.5 text-sm shadow-sm"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#141413] text-[#FAF8F4] px-5 py-2.5 text-sm shadow-sm"
         >
           {actionNotice}
         </div>
       )}
 
       <main className="flex-1">
-        {/* HERO + 3 CORE QUESTIONS */}
-        <section id="kusimused" className="site-hero bg-[#FBF9F5] border-b border-[#E2DDD3]">
-          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8">
-            {/* Quiet centered editorial masthead — no automatic prefix label */}
-            <div className="max-w-3xl mx-auto text-center pb-12 sm:pb-16 space-y-6">
-              <h1 className="font-editorial font-medium text-[#1F1D1A] tracking-[-0.02em] leading-[1.06]">
-                {activeContent.heroTitle}{' '}
-                <span className="italic text-[#16472A]">{activeContent.heroHighlight}</span>
+        {/* HERO + QUESTIONS — bold, high contrast, no "Kolm põhiküsimust" label */}
+        <section id="kusimused" className="site-hero bg-[#FAF8F4] border-b border-[#D6D0C4]">
+          <div className="site-container max-w-[1180px] mx-auto px-5 sm:px-8">
+            {/* High-contrast opening warning masthead */}
+            <div className="max-w-3xl mx-auto text-center pb-10 sm:pb-14 space-y-6">
+              <h1 className="font-editorial font-bold tracking-[-0.02em] leading-[1.06]">
+                <span className="text-[#141413]">{activeContent.heroTitle}</span>{' '}
+                <span className="italic text-[#0F4F2B]">{activeContent.heroHighlight}</span>
               </h1>
-              <p className="font-serif text-[1.0625rem] sm:text-[1.1875rem] leading-[1.78] text-[#45413B] max-w-[58ch] mx-auto">
+              <p className="font-serif text-[1.125rem] sm:text-[1.275rem] leading-[1.72] text-[#1A1A18] font-medium max-w-[58ch] mx-auto">
                 {activeContent.heroDescription}
               </p>
             </div>
 
-            {/* 3 Core Questions Selector — clean broadsheet columns, no numbers, no "Põhiküsimus" labels */}
-            <div className="border-t border-[#1F1D1A]/15 pt-8 sm:pt-10">
-              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-6">
-                <h2 className="font-editorial text-2xl sm:text-[1.85rem] font-semibold text-[#1F1D1A]">
-                  {lang === 'en' ? 'Three core questions' : 'Kolm põhiküsimust'}
-                </h2>
-                <p className="text-[0.8125rem] text-[#5A5650] font-sans">
-                  {lang === 'en' ? 'Select a question to read the full answer below' : 'Vali küsimus vastuse lugemiseks'}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-3 border-y border-[#E2DDD3] md:divide-x divide-y md:divide-y-0 divide-[#E2DDD3]">
+            {/* 3 Questions Selector — larger, bolder, no classification heading, no numbers */}
+            <div className="border-t-2 border-[#141413]">
+              <div className="grid grid-cols-1 md:grid-cols-3 border-b border-[#D6D0C4] md:divide-x divide-y md:divide-y-0 divide-[#D6D0C4]">
                 {activeContent.centralQuestions.map((q) => {
                   const isSelected = activeCentralQuestion === q.id;
                   return (
@@ -974,56 +921,60 @@ export default function App() {
                       aria-pressed={isSelected}
                       aria-controls="question-answer"
                       onClick={() => setActiveCentralQuestion(q.id)}
-                      className={`group text-left py-7 sm:py-8 md:px-7 first:md:pl-0 last:md:pr-0 transition-colors cursor-pointer flex flex-col justify-between gap-6 relative ${
+                      className={`group text-left py-8 sm:py-9 px-5 sm:px-7 transition-colors cursor-pointer flex flex-col justify-between gap-7 relative ${
                         isSelected
-                          ? 'text-[#1F1D1A]'
-                          : 'text-[#5A5650] hover:text-[#1F1D1A]'
+                          ? 'bg-[#EFEAE0] text-[#0F4F2B]'
+                          : 'bg-[#FAF8F4] hover:bg-[#F3EEE5] text-[#141413]'
                       }`}
                     >
                       <span
                         aria-hidden="true"
-                        className={`hidden md:block absolute left-0 right-0 bottom-0 h-[2px] transition-opacity ${
-                          isSelected ? 'bg-[#16472A] opacity-100' : 'opacity-0'
+                        className={`hidden md:block absolute left-0 right-0 bottom-0 h-[3px] transition-opacity ${
+                          isSelected ? 'bg-[#0F4F2B] opacity-100' : 'opacity-0'
                         }`}
                       />
                       <span
                         aria-hidden="true"
-                        className={`md:hidden inline-block w-8 h-[2px] ${
-                          isSelected ? 'bg-[#16472A]' : 'bg-transparent'
+                        className={`md:hidden inline-block w-10 h-[3px] ${
+                          isSelected ? 'bg-[#0F4F2B]' : 'bg-[#D6D0C4]'
                         }`}
                       />
                       <h3
-                        className={`font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.45] ${
-                          isSelected ? 'font-semibold text-[#16472A]' : 'font-normal text-[#35322D]'
+                        className={`font-serif text-[1.1875rem] sm:text-[1.28rem] leading-[1.38] font-bold ${
+                          isSelected ? 'text-[#0F4F2B]' : 'text-[#141413] group-hover:text-[#0F4F2B]'
                         }`}
                       >
                         {q.question}
                       </h3>
                       <span
-                        className={`text-[0.8125rem] font-sans inline-flex items-center gap-1.5 transition-colors ${
+                        className={`text-[0.9rem] font-sans font-semibold inline-flex items-center gap-2 transition-colors ${
                           isSelected
-                            ? 'text-[#16472A] font-medium'
-                            : 'text-[#6A655E] group-hover:text-[#16472A]'
+                            ? 'text-[#0F4F2B]'
+                            : 'text-[#2B2926] group-hover:text-[#0F4F2B]'
                         }`}
                       >
-                        <span>{isSelected ? (lang === 'en' ? 'Reading' : 'Loed praegu') : (lang === 'en' ? 'Read answer' : 'Loe vastust')}</span>
-                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>
+                          {isSelected
+                            ? lang === 'en' ? 'Reading' : 'Loed praegu'
+                            : lang === 'en' ? 'View answer' : 'Vaata vastust'}
+                        </span>
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </span>
                     </button>
                   );
                 })}
               </div>
 
-              {/* Clean Full Answer Reader — no "Põhiküsimus 01." or "Vaimulik tõde & Piibellik vastus" */}
+              {/* Clean Full Answer Reader — no numbers or extra kickers */}
               {currentQuestion && (
                 <article
                   id="question-answer"
-                  className="py-12 sm:py-16 border-b border-[#E2DDD3]"
+                  className="py-12 sm:py-16 border-b border-[#D6D0C4]"
                 >
                   <div className="max-w-[68ch] mx-auto space-y-8 text-left">
-                    <h3 className="font-editorial text-3xl sm:text-[2.35rem] font-semibold text-[#1F1D1A] leading-[1.18]">
+                    <h2 className="font-editorial text-3xl sm:text-[2.45rem] font-bold text-[#141413] leading-[1.16]">
                       {currentQuestion.question}
-                    </h3>
+                    </h2>
 
                     {renderAuthorParagraphs(currentQuestion.fullText)}
 
@@ -1033,7 +984,7 @@ export default function App() {
                           href="https://www.facebook.com/share/v/1C2nsJErpn/"
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-2 border-b border-[#16472A] pb-1 text-[0.9375rem] font-serif text-[#16472A] hover:opacity-75 transition-opacity"
+                          className="inline-flex items-center gap-2 border-b-2 border-[#0F4F2B] pb-1 text-[1rem] font-serif font-semibold text-[#0F4F2B] hover:opacity-75 transition-opacity"
                         >
                           <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
                           <span>
@@ -1044,14 +995,14 @@ export default function App() {
                     )}
 
                     {currentQuestion.practicalSteps && currentQuestion.practicalSteps.length > 0 && (
-                      <div className="pt-8 border-t border-[#E2DDD3] space-y-4">
-                        <h4 className="font-editorial text-xl sm:text-2xl font-semibold text-[#16472A]">
+                      <div className="pt-8 border-t border-[#D6D0C4] space-y-4">
+                        <h3 className="font-editorial text-2xl sm:text-[1.7rem] font-bold text-[#0F4F2B]">
                           {t.questions.practicalSteps}
-                        </h4>
-                        <ol className="space-y-3 font-serif text-[1rem] sm:text-[1.0625rem] leading-[1.68] text-[#2B2824]">
+                        </h3>
+                        <ol className="space-y-3.5 font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.68] text-[#1E1E1B]">
                           {currentQuestion.practicalSteps.map((step, i) => (
                             <li key={i} className="flex items-baseline gap-4">
-                              <span className="font-editorial text-lg font-semibold text-[#516B54] tabular-nums shrink-0">
+                              <span className="font-editorial text-xl font-bold text-[#0F4F2B] tabular-nums shrink-0">
                                 {i + 1}.
                               </span>
                               <span>{step}</span>
@@ -1070,23 +1021,23 @@ export default function App() {
               <div className="lg:col-span-6 space-y-8 text-left">
                 {primaryVerse && (
                   <div className="space-y-3">
-                    <p className="font-editorial text-3xl sm:text-[2.15rem] font-medium italic text-[#1F1D1A] leading-[1.28]">
+                    <p className="font-editorial text-3xl sm:text-[2.25rem] font-semibold italic text-[#141413] leading-[1.26]">
                       «{primaryVerse.text}»
                     </p>
-                    <p className="text-[0.8125rem] font-sans text-[#5A5650]">
+                    <p className="text-[0.9rem] font-sans font-semibold text-[#0F4F2B]">
                       {primaryVerse.ref}
                     </p>
                   </div>
                 )}
 
                 {secondaryVerses.length > 0 && (
-                  <div className="border-t border-[#E2DDD3] pt-7 grid grid-cols-1 sm:grid-cols-2 gap-7">
+                  <div className="border-t border-[#D6D0C4] pt-7 grid grid-cols-1 sm:grid-cols-2 gap-7">
                     {secondaryVerses.map((v, i) => (
                       <div key={i} className="space-y-2">
-                        <p className="font-serif italic text-[0.9375rem] leading-[1.65] text-[#2B2824]">
+                        <p className="font-serif italic text-[1rem] leading-[1.65] text-[#1E1E1B]">
                           «{v.text}»
                         </p>
-                        <p className="text-[0.75rem] font-sans text-[#5A5650]">
+                        <p className="text-[0.8125rem] font-sans font-semibold text-[#3D3A34]">
                           {v.ref}
                         </p>
                       </div>
@@ -1116,24 +1067,24 @@ export default function App() {
         </section>
 
         {/* CLEAN HOME SECTION + James 3:18 blossom photo */}
-        <section id="puhas-kodu" className="bg-[#FFFFFF] border-b border-[#E2DDD3]">
-          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 space-y-14">
+        <section id="puhas-kodu" className="bg-[#FFFFFF] border-b border-[#D6D0C4]">
+          <div className="site-container max-w-[1180px] mx-auto px-5 sm:px-8 space-y-14">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-7 space-y-6 text-left">
-                <h2 className="font-editorial text-4xl sm:text-[2.75rem] font-semibold text-[#1F1D1A] leading-[1.12]">
+                <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-bold text-[#141413] leading-[1.12]">
                   {activeContent.cleanlinessTitle}
                 </h2>
-                <p className="font-serif text-[1.0625rem] leading-[1.8] text-[#2B2824] max-w-[60ch]">
+                <p className="font-serif text-[1.09375rem] sm:text-[1.15625rem] leading-[1.78] text-[#1E1E1B] max-w-[60ch]">
                   {activeContent.cleanlinessDescription}
                 </p>
 
-                <blockquote className="py-5 border-y border-[#E2DDD3] space-y-2 max-w-[60ch]">
-                  <p className="font-serif italic text-[1.0625rem] leading-[1.72] text-[#16472A]">
+                <blockquote className="py-5 border-y border-[#D6D0C4] space-y-2 max-w-[60ch]">
+                  <p className="font-serif italic text-[1.09375rem] leading-[1.7] text-[#0F4F2B] font-medium">
                     {lang === 'en'
                       ? '“You shall burn the carved images of their gods with fire; you shall not covet the silver or gold that is on them, nor take it for yourselves, lest you be snared by it; for it is an abomination to the Lord your God. Nor shall you bring an abomination into your house, lest you be doomed to destruction like it.”'
                       : '«Nende jumalakujud põletage tules; ära himusta hõbedat ja kulda nende pealt ja ära võta seda enesele, et sind sellega ei võrgutataks, sest see on jäledus Issandale, su Jumalale! Ära vii niisugust jäledust oma kotta, et sinagi ei saaks neetuks nagu see; sa pead seda ülimalt põlgama ja jälestama, sest see on neetud asi!»'}
                   </p>
-                  <cite className="block not-italic text-[0.8125rem] font-sans text-[#5A5650]">
+                  <cite className="block not-italic text-[0.875rem] font-sans font-semibold text-[#3D3A34]">
                     {lang === 'en' ? 'Deuteronomy 7:25–26' : '5. Moosese 7:25–26'}
                   </cite>
                 </blockquote>
@@ -1158,20 +1109,20 @@ export default function App() {
             </div>
 
             {/* 4 Practical Steps on hairline grid */}
-            <div className="border-t border-[#E2DDD3] pt-10">
-              <h3 className="font-editorial text-2xl sm:text-[1.8rem] font-semibold text-[#1F1D1A] mb-8">
+            <div className="border-t border-[#D6D0C4] pt-10">
+              <h3 className="font-editorial text-2xl sm:text-[1.9rem] font-bold text-[#141413] mb-8">
                 {lang === 'en' ? 'Practical steps' : 'Praktilised sammud'}
               </h3>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
                 {activeContent.cleanlinessSteps.map((step, idx) => (
-                  <div key={idx} className="space-y-2.5 text-left border-t border-[#16472A]/25 pt-5">
-                    <span className="font-editorial text-2xl font-medium text-[#516B54] tabular-nums block">
+                  <div key={idx} className="space-y-2.5 text-left border-t-2 border-[#0F4F2B] pt-5">
+                    <span className="font-editorial text-2xl font-bold text-[#0F4F2B] tabular-nums block">
                       {idx + 1}.
                     </span>
-                    <h4 className="font-serif text-[1.0625rem] font-semibold text-[#1F1D1A] leading-snug">
+                    <h4 className="font-serif text-[1.09375rem] font-bold text-[#141413] leading-snug">
                       {step.title}
                     </h4>
-                    <p className="font-serif text-[0.9375rem] leading-[1.68] text-[#45413B]">
+                    <p className="font-serif text-[1rem] leading-[1.68] text-[#282623]">
                       {step.desc}
                     </p>
                   </div>
@@ -1182,14 +1133,14 @@ export default function App() {
         </section>
 
         {/* TESTIMONIALS */}
-        <section id="tunnistused" className="bg-[#FBF9F5] border-b border-[#E2DDD3]">
+        <section id="tunnistused" className="bg-[#FAF8F4] border-b border-[#D6D0C4]">
           <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
-            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1D1A]/15 pb-7">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#141413]/15 pb-7">
               <div className="space-y-2 max-w-2xl">
-                <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-semibold text-[#1F1D1A] leading-[1.1]">
+                <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-semibold text-[#141413] leading-[1.1]">
                   {t.testimonials.title}
                 </h2>
-                <p className="font-serif text-[1.0625rem] text-[#45413B]">
+                <p className="font-serif text-[1.0625rem] text-[#282623]">
                   {t.testimonials.subtitle}
                 </p>
               </div>
@@ -1200,7 +1151,7 @@ export default function App() {
                 {/* Author column */}
                 <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
                   {test.image && (
-                    <div className="w-full max-w-[280px] aspect-[4/5] overflow-hidden bg-[#ECE7DE] border border-[#E2DDD3]">
+                    <div className="w-full max-w-[280px] aspect-[4/5] overflow-hidden bg-[#ECE7DE] border border-[#D6D0C4]">
                       <img
                         src={test.image}
                         alt={test.person}
@@ -1211,7 +1162,7 @@ export default function App() {
                   )}
 
                   <div className="space-y-1.5">
-                    <div className="flex items-center gap-2 text-[0.8125rem] text-[#5A5650] font-sans">
+                    <div className="flex items-center gap-2 text-[0.8125rem] text-[#3D3A34] font-sans">
                       <span>
                         {test.type === 'vabanemine'
                           ? lang === 'en' ? 'Deliverance' : 'Vabanemislugu'
@@ -1224,7 +1175,7 @@ export default function App() {
                         </>
                       )}
                     </div>
-                    <h3 className="font-editorial text-3xl font-semibold text-[#1F1D1A]">
+                    <h3 className="font-editorial text-3xl font-semibold text-[#141413]">
                       {test.person}
                     </h3>
                   </div>
@@ -1234,7 +1185,7 @@ export default function App() {
                       href={test.facebookUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 border-b border-[#16472A] pb-1 text-[0.875rem] font-sans text-[#16472A] hover:opacity-75 transition-opacity"
+                      className="inline-flex items-center gap-2 border-b border-[#0F4F2B] pb-1 text-[0.875rem] font-sans text-[#0F4F2B] hover:opacity-75 transition-opacity"
                     >
                       <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                       <span>{test.facebookPageTitle || 'Facebook'}</span>
@@ -1244,12 +1195,12 @@ export default function App() {
 
                 {/* Reading column */}
                 <div className="lg:col-span-8 space-y-7">
-                  <h3 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#1F1D1A] leading-[1.18]">
+                  <h3 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#141413] leading-[1.18]">
                     {test.title}
                   </h3>
 
                   {test.summary && (
-                    <blockquote className="py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.225rem] leading-[1.7] text-[#16472A]">
+                    <blockquote className="py-5 border-y border-[#D6D0C4] font-serif italic text-[1.125rem] sm:text-[1.225rem] leading-[1.7] text-[#0F4F2B]">
                       «{test.summary}»
                     </blockquote>
                   )}
@@ -1257,11 +1208,11 @@ export default function App() {
                   <div className="relative">
                     {renderTestimonyParagraphs(test.fullStory || '', isTestimonyExpanded)}
                     {!isTestimonyExpanded && (
-                      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#FBF9F5] via-[#FBF9F5]/90 to-transparent pointer-events-none" />
+                      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#FAF8F4] via-[#FAF8F4]/90 to-transparent pointer-events-none" />
                     )}
                   </div>
 
-                  <div className="pt-2">
+                  <div className="pt-2 flex flex-wrap items-center gap-4">
                     <button
                       onClick={() => {
                         if (isTestimonyExpanded) {
@@ -1273,7 +1224,7 @@ export default function App() {
                           analytics.trackTestimonyExpand(test.person);
                         }
                       }}
-                      className="px-6 py-3 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] font-sans text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2.5"
+                      className="px-6 py-3 bg-[#0F4F2B] hover:bg-[#0B3C20] text-[#FAF8F4] font-sans text-[0.9375rem] font-semibold transition-colors cursor-pointer inline-flex items-center gap-2.5"
                     >
                       {isTestimonyExpanded ? (
                         <>
@@ -1287,20 +1238,29 @@ export default function App() {
                         </>
                       )}
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopySiteLink}
+                      className="px-5 py-3 border border-[#141413] hover:border-[#0F4F2B] hover:text-[#0F4F2B] text-[#141413] font-sans text-[0.9rem] font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+                    >
+                      {copiedSiteLink ? <Check className="w-4 h-4 text-[#0F4F2B]" /> : <Link2 className="w-4 h-4" />}
+                      <span>{copiedSiteLink ? (lang === 'en' ? 'Link copied' : 'Link kopeeritud') : (lang === 'en' ? 'Copy page link' : 'Kopeeri lehe link')}</span>
+                    </button>
                   </div>
                 </div>
               </article>
             ))}
 
             {/* Share your testimony invitation — exact wording: "Kirjuta meile" */}
-            <div className="border-t border-[#E2DDD3] pt-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div className="border-t border-[#D6D0C4] pt-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
               <div className="space-y-1.5 max-w-2xl text-left">
-                <h4 className="font-editorial text-2xl sm:text-[1.9rem] font-semibold text-[#1F1D1A]">
+                <h4 className="font-editorial text-2xl sm:text-[1.9rem] font-semibold text-[#141413]">
                   {lang === 'en'
                     ? 'Do you have a story of the living God\'s work?'
                     : 'Kas sul on oma lugu elava Jumala tööst?'}
                 </h4>
-                <p className="font-serif text-[1rem] text-[#45413B] leading-relaxed">
+                <p className="font-serif text-[1rem] text-[#282623] leading-relaxed">
                   {lang === 'en'
                     ? 'Write to us and share your testimony to encourage others and bear witness to the truth.'
                     : 'Kirjuta meile ja jaga oma tunnistust teiste inimeste julgustuseks ning tõe tunnistuseks.'}
@@ -1308,7 +1268,7 @@ export default function App() {
               </div>
               <button
                 onClick={() => scrollTo('kontakt')}
-                className="px-6 py-3 border border-[#16472A] text-[#16472A] hover:bg-[#16472A] hover:text-[#FBF9F5] font-sans text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+                className="px-6 py-3 border border-[#0F4F2B] text-[#0F4F2B] hover:bg-[#0F4F2B] hover:text-[#FAF8F4] font-sans text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
               >
                 {lang === 'en' ? 'Send your testimony' : 'Saada oma tunnistus'}
               </button>
@@ -1317,23 +1277,23 @@ export default function App() {
         </section>
 
         {/* WARNING TRACT SECTION — prominent, calm PDF download feature */}
-        <section id="trukis" className="bg-[#F3EFE8] border-b border-[#E2DDD3]">
+        <section id="trukis" className="bg-[#F1ECE3] border-b border-[#D6D0C4]">
           <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
             <div className="space-y-2.5 max-w-2xl text-left">
-              <p className="text-[0.8125rem] font-sans text-[#5A5650]">
+              <p className="text-[0.8125rem] font-sans text-[#3D3A34]">
                 {t.publicationsBanner.sub}
               </p>
-              <h2 className="font-editorial text-4xl sm:text-[2.6rem] font-semibold text-[#1F1D1A] leading-[1.12]">
+              <h2 className="font-editorial text-4xl sm:text-[2.6rem] font-semibold text-[#141413] leading-[1.12]">
                 {t.publicationsBanner.title}
               </h2>
-              <p className="font-serif text-[1.0625rem] leading-[1.75] text-[#35322D]">
+              <p className="font-serif text-[1.0625rem] leading-[1.75] text-[#1E1E1B]">
                 {t.publicationsBanner.desc}
               </p>
             </div>
 
             <button
               onClick={() => setIsPublicationsOpen(true)}
-              className="px-7 py-3.5 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] font-sans text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2.5"
+              className="px-7 py-3.5 bg-[#0F4F2B] hover:bg-[#0B3C20] text-[#FAF8F4] font-sans text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2.5"
             >
               <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t.publicationsBanner.openBtn}</span>
@@ -1341,57 +1301,45 @@ export default function App() {
           </div>
         </section>
 
-        {/* SALVATION PRAYER & LORD'S PRAYER + Matthew 6:34 card photo */}
-        <section id="paastepalve" className="bg-[#FFFFFF] border-b border-[#E2DDD3]">
-          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 space-y-16">
+        {/* SALVATION PRAYER & LORD'S PRAYER + Matthew 6:34 card photo — NO robot audio */}
+        <section id="paastepalve" className="bg-[#FFFFFF] border-b border-[#D6D0C4]">
+          <div className="site-container max-w-[1180px] mx-auto px-5 sm:px-8 space-y-16">
             {/* Salvation Prayer */}
             <div className="max-w-[68ch] mx-auto space-y-7 text-left">
               <div className="space-y-2">
-                <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-semibold text-[#1F1D1A] leading-[1.1]">
+                <h2 className="font-editorial text-4xl sm:text-[2.9rem] font-bold text-[#141413] leading-[1.1]">
                   {activeContent.salvationPrayerTitle}
                 </h2>
-                <p className="font-serif italic text-[1.0625rem] text-[#5A5650]">
+                <p className="font-serif italic text-[1.09375rem] text-[#3D3A34]">
                   {activeContent.salvationPrayerIntro}
                 </p>
               </div>
 
-              <div className="py-7 border-y border-[#E2DDD3] font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.85] text-[#1F1D1A] whitespace-pre-line">
+              <div className="py-7 border-y border-[#D6D0C4] font-serif text-[1.09375rem] sm:text-[1.15625rem] leading-[1.82] text-[#141413] whitespace-pre-line">
                 {activeContent.salvationPrayerText}
               </div>
 
               <div className="flex flex-wrap items-center gap-4">
                 <button
-                  onClick={toggleSpeech}
-                  className="px-5 py-2.5 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] text-sm font-sans font-medium inline-flex items-center gap-2 cursor-pointer transition-colors"
-                >
-                  {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                  <span>
-                    {isSpeaking
-                      ? lang === 'en' ? 'Stop audio' : 'Peata heli'
-                      : lang === 'en' ? 'Listen to prayer' : 'Kuula palvet'}
-                  </span>
-                </button>
-
-                <button
                   onClick={handleCopyPrayer}
-                  className="px-5 py-2.5 border border-[#D4CEC2] hover:border-[#16472A] text-[#1F1D1A] hover:text-[#16472A] text-sm font-sans font-medium inline-flex items-center gap-2 cursor-pointer transition-colors"
+                  className="px-5 py-2.5 bg-[#0F4F2B] hover:bg-[#0B3C20] text-[#FAF8F4] text-[0.9375rem] font-sans font-semibold inline-flex items-center gap-2 cursor-pointer transition-colors"
                 >
-                  {copiedPrayer ? <Check className="w-4 h-4 text-[#16472A]" /> : <Copy className="w-4 h-4" />}
+                  {copiedPrayer ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedPrayer ? t.salvation.copied : t.salvation.copyPrayer}</span>
                 </button>
               </div>
 
-              <div className="pt-8 border-t border-[#E2DDD3] space-y-5">
-                <h3 className="font-editorial text-2xl font-semibold text-[#1F1D1A]">
+              <div className="pt-8 border-t border-[#D6D0C4] space-y-5">
+                <h3 className="font-editorial text-2xl font-bold text-[#141413]">
                   {t.salvation.nextStepsTitle}
                 </h3>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
                   {activeContent.salvationPrayerNextSteps.map((s, idx) => (
                     <div key={idx} className="space-y-1.5">
-                      <span className="font-sans text-[0.875rem] font-semibold text-[#16472A] block">
+                      <span className="font-sans text-[0.9375rem] font-bold text-[#0F4F2B] block">
                         {s.title}
                       </span>
-                      <p className="font-serif text-[0.9375rem] leading-[1.65] text-[#45413B]">
+                      <p className="font-serif text-[1rem] leading-[1.66] text-[#282623]">
                         {s.desc}
                       </p>
                     </div>
@@ -1401,35 +1349,26 @@ export default function App() {
             </div>
 
             {/* Lord's Prayer paired with Matthew 6:34 poppy card photo */}
-            <div className="border-t border-[#E2DDD3] pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+            <div className="border-t border-[#D6D0C4] pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
               <div className="lg:col-span-7 space-y-6 text-left">
-                <div className="flex items-start justify-between gap-4">
-                  <div className="space-y-1">
-                    <h3 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#1F1D1A]">
-                      {activeContent.lordPrayer.title}
-                    </h3>
-                    <p className="text-[0.8125rem] font-sans text-[#5A5650]">
-                      {t.lordPrayer.badge} · {activeContent.lordPrayer.ref}
-                    </p>
-                  </div>
-                  <button
-                    onClick={toggleSpeechLordPrayer}
-                    className="p-2.5 border border-[#D4CEC2] text-[#16472A] hover:border-[#16472A] transition-colors cursor-pointer shrink-0"
-                    aria-label={isSpeakingLordPrayer ? 'Peata heli' : 'Kuula Meie Isa palvet'}
-                  >
-                    {isSpeakingLordPrayer ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                  </button>
+                <div className="space-y-1">
+                  <h3 className="font-editorial text-3xl sm:text-[2.35rem] font-bold text-[#141413]">
+                    {activeContent.lordPrayer.title}
+                  </h3>
+                  <p className="text-[0.875rem] font-sans font-medium text-[#3D3A34]">
+                    {t.lordPrayer.badge} · {activeContent.lordPrayer.ref}
+                  </p>
                 </div>
 
-                <blockquote className="py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.25rem] leading-[1.82] text-[#1F1D1A] whitespace-pre-line">
+                <blockquote className="py-5 border-y border-[#D6D0C4] font-serif italic text-[1.15625rem] sm:text-[1.28rem] leading-[1.8] text-[#141413] whitespace-pre-line">
                   {activeContent.lordPrayer.text}
                 </blockquote>
 
                 <button
                   onClick={handleCopyLordPrayer}
-                  className="text-sm font-sans font-medium text-[#16472A] border-b border-[#16472A] pb-0.5 hover:opacity-75 transition-opacity cursor-pointer inline-flex items-center gap-1.5"
+                  className="text-[0.9375rem] font-sans font-semibold text-[#0F4F2B] border-b-2 border-[#0F4F2B] pb-0.5 hover:opacity-75 transition-opacity cursor-pointer inline-flex items-center gap-1.5"
                 >
-                  {copiedLordPrayer ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedLordPrayer ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
                   <span>{copiedLordPrayer ? t.salvation.copied : lang === 'en' ? 'Copy prayer' : 'Kopeeri palve'}</span>
                 </button>
               </div>
@@ -1455,38 +1394,38 @@ export default function App() {
         </section>
 
         {/* SUPPORT SECTION — clean institutional ledger */}
-        <section id="toetus" className="bg-[#F3EFE8] border-b border-[#E2DDD3]">
+        <section id="toetus" className="bg-[#F1ECE3] border-b border-[#D6D0C4]">
           <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
             <div className="lg:col-span-5 space-y-3 text-left">
-              <h2 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#1F1D1A] leading-[1.18]">
+              <h2 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#141413] leading-[1.18]">
                 {lang === 'en'
                   ? 'If this website has been a blessing to You, You may support its work here:'
                   : 'Kui see lehekülg on olnud Sulle õnnistuseks, saad selle toimimist toetada nii:'}
               </h2>
             </div>
 
-            <div className="lg:col-span-7 border-t border-[#1F1D1A]/20 divide-y divide-[#D6CFC2] text-left">
+            <div className="lg:col-span-7 border-t border-[#141413]/20 divide-y divide-[#C9C1B3] text-left">
               <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <span className="text-[0.8125rem] font-sans text-[#5A5650]">
+                <span className="text-[0.8125rem] font-sans text-[#3D3A34]">
                   {lang === 'en' ? 'Recipient' : 'Saaja'}
                 </span>
-                <span className="font-serif text-lg font-medium text-[#1F1D1A]">
+                <span className="font-serif text-lg font-medium text-[#141413]">
                   {activeContent.support.recipientName || 'Kairi Oja'}
                 </span>
               </div>
 
               <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[0.8125rem] font-sans text-[#5A5650] block">
+                  <span className="text-[0.8125rem] font-sans text-[#3D3A34] block">
                     {lang === 'en' ? 'Bank account (IBAN)' : 'Pangakonto (IBAN)'} · {activeContent.support.bankName || 'LHV Pank'}
                   </span>
-                  <span className="font-serif text-lg sm:text-xl text-[#16472A] tabular-nums tracking-wide">
+                  <span className="font-serif text-lg sm:text-xl text-[#0F4F2B] tabular-nums tracking-wide">
                     {activeContent.support.iban || 'EE537700771000431636'}
                   </span>
                 </div>
                 <button
                   onClick={handleCopyIban}
-                  className="px-4 py-2 border border-[#16472A] text-[#16472A] hover:bg-[#16472A] hover:text-[#FBF9F5] text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center whitespace-nowrap"
+                  className="px-4 py-2 border border-[#0F4F2B] text-[#0F4F2B] hover:bg-[#0F4F2B] hover:text-[#FAF8F4] text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center whitespace-nowrap"
                 >
                   {copiedIban ? (lang === 'en' ? 'Copied' : 'Kopeeritud') : (lang === 'en' ? 'Copy IBAN' : 'Kopeeri')}
                 </button>
@@ -1494,16 +1433,16 @@ export default function App() {
 
               <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <span className="text-[0.8125rem] font-sans text-[#5A5650] block">
+                  <span className="text-[0.8125rem] font-sans text-[#3D3A34] block">
                     {activeContent.support.paypalNote || (lang === 'en' ? 'or via PayPal:' : 'või tehes annetuse PayPal kontole:')}
                   </span>
-                  <span className="font-serif text-lg text-[#16472A]">
+                  <span className="font-serif text-lg text-[#0F4F2B]">
                     {activeContent.support.paypalEmail || 'kairioja777@proton.me'}
                   </span>
                 </div>
                 <button
                   onClick={handleCopyPaypal}
-                  className="px-4 py-2 border border-[#16472A] text-[#16472A] hover:bg-[#16472A] hover:text-[#FBF9F5] text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center whitespace-nowrap"
+                  className="px-4 py-2 border border-[#0F4F2B] text-[#0F4F2B] hover:bg-[#0F4F2B] hover:text-[#FAF8F4] text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center whitespace-nowrap"
                 >
                   {copiedPaypal ? (lang === 'en' ? 'Copied' : 'Kopeeritud') : (lang === 'en' ? 'Copy email' : 'Kopeeri')}
                 </button>
@@ -1512,52 +1451,44 @@ export default function App() {
           </div>
         </section>
 
-        {/* CONTACT SECTION */}
-        <section id="kontakt" className="bg-[#FBF9F5]">
-          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+        {/* CONTACT SECTION — strictly simple Kontakt, no prayer support blurb, no 1-2 day note */}
+        <section id="kontakt" className="bg-[#FAF8F4]">
+          <div className="site-container max-w-[1180px] mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
             <div className="lg:col-span-5 space-y-6 text-left">
-              <div className="space-y-2.5">
-                <h2 className="font-editorial text-4xl sm:text-[2.75rem] font-semibold text-[#1F1D1A] leading-[1.1]">
-                  {t.contact.title}
-                </h2>
-                <p className="font-serif text-[1.0625rem] leading-[1.75] text-[#45413B]">
-                  {t.contact.subtitle}
-                </p>
-              </div>
+              <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-bold text-[#141413] leading-[1.1]">
+                {t.contact.title}
+              </h2>
 
-              <div className="pt-5 border-t border-[#E2DDD3] space-y-3">
-                <div className="flex items-center justify-between gap-3">
+              <div className="pt-5 border-t border-[#D6D0C4]">
+                <div className="flex flex-wrap items-center justify-between gap-3">
                   <a
                     href={`mailto:${activeContent.contactEmail}`}
-                    className="inline-flex items-center gap-2 font-serif text-lg text-[#16472A] hover:underline underline-offset-4"
+                    className="inline-flex items-center gap-2 font-serif text-xl font-semibold text-[#0F4F2B] hover:underline underline-offset-4"
                   >
                     <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
                     <span>{activeContent.contactEmail}</span>
                   </a>
                   <button
                     onClick={handleCopyEmail}
-                    className="text-xs font-sans text-[#5A5650] hover:text-[#16472A] cursor-pointer inline-flex items-center gap-1"
+                    className="text-xs font-sans font-semibold text-[#3D3A34] hover:text-[#0F4F2B] cursor-pointer inline-flex items-center gap-1"
                     aria-label={t.contact.copyEmail}
                   >
-                    {copiedEmail ? <Check className="w-3.5 h-3.5 text-[#16472A]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedEmail ? <Check className="w-3.5 h-3.5 text-[#0F4F2B]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedEmail ? t.contact.copiedEmail : lang === 'en' ? 'Copy' : 'Kopeeri'}</span>
                   </button>
                 </div>
-                <p className="text-[0.875rem] font-serif text-[#5A5650]">
-                  {t.contact.responseTime}
-                </p>
               </div>
             </div>
 
             <div className="lg:col-span-7 text-left">
               {formSent ? (
-                <div className="py-10 border-y border-[#E2DDD3] space-y-4">
-                  <h3 className="font-editorial text-3xl font-semibold text-[#16472A]">
+                <div className="py-10 border-y border-[#D6D0C4] space-y-4">
+                  <h3 className="font-editorial text-3xl font-semibold text-[#0F4F2B]">
                     {t.contact.formSuccess}
                   </h3>
                   <button
                     onClick={() => setFormSent(false)}
-                    className="text-sm font-sans font-medium text-[#16472A] border-b border-[#16472A] pb-0.5 cursor-pointer"
+                    className="text-sm font-sans font-medium text-[#0F4F2B] border-b border-[#0F4F2B] pb-0.5 cursor-pointer"
                   >
                     {t.contact.sendAnother}
                   </button>
@@ -1566,7 +1497,7 @@ export default function App() {
                 <form onSubmit={handleContactSubmit} className="space-y-6">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                     <div>
-                      <label htmlFor="contact-name" className="block text-[0.8125rem] font-sans font-medium text-[#35322D] mb-2">
+                      <label htmlFor="contact-name" className="block text-[0.8125rem] font-sans font-medium text-[#1E1E1B] mb-2">
                         {t.contact.nameLabel}
                       </label>
                       <input
@@ -1576,11 +1507,11 @@ export default function App() {
                         placeholder={t.contact.namePlaceholder}
                         value={formData.name}
                         onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                        className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#CFC8BB] text-[1rem] font-serif text-[#1F1D1A] placeholder:text-[#8A8378] focus:border-[#16472A] focus:outline-none"
+                        className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#BDB5A6] text-[1rem] font-serif text-[#141413] placeholder:text-[#6B655B] focus:border-[#0F4F2B] focus:outline-none"
                       />
                     </div>
                     <div>
-                      <label htmlFor="contact-email" className="block text-[0.8125rem] font-sans font-medium text-[#35322D] mb-2">
+                      <label htmlFor="contact-email" className="block text-[0.8125rem] font-sans font-medium text-[#1E1E1B] mb-2">
                         {t.contact.emailLabel}
                       </label>
                       <input
@@ -1590,12 +1521,12 @@ export default function App() {
                         placeholder={t.contact.emailPlaceholder}
                         value={formData.email}
                         onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                        className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#CFC8BB] text-[1rem] font-serif text-[#1F1D1A] placeholder:text-[#8A8378] focus:border-[#16472A] focus:outline-none"
+                        className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#BDB5A6] text-[1rem] font-serif text-[#141413] placeholder:text-[#6B655B] focus:border-[#0F4F2B] focus:outline-none"
                       />
                     </div>
                   </div>
                   <div>
-                    <label htmlFor="contact-message" className="block text-[0.8125rem] font-sans font-medium text-[#35322D] mb-2">
+                    <label htmlFor="contact-message" className="block text-[0.8125rem] font-sans font-medium text-[#1E1E1B] mb-2">
                       {t.contact.msgLabel}
                     </label>
                     <textarea
@@ -1605,7 +1536,7 @@ export default function App() {
                       placeholder={t.contact.msgPlaceholder}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#CFC8BB] text-[1rem] font-serif text-[#1F1D1A] placeholder:text-[#8A8378] focus:border-[#16472A] focus:outline-none resize-y"
+                      className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#BDB5A6] text-[1rem] font-serif text-[#141413] placeholder:text-[#6B655B] focus:border-[#0F4F2B] focus:outline-none resize-y"
                     />
                   </div>
                   {formError && (
@@ -1616,7 +1547,7 @@ export default function App() {
                   <button
                     type="submit"
                     disabled={isSendingForm}
-                    className="px-7 py-3 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] font-sans font-medium text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
+                    className="px-7 py-3 bg-[#0F4F2B] hover:bg-[#0B3C20] text-[#FAF8F4] font-sans font-medium text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
                   >
                     <Send className="w-3.5 h-3.5" aria-hidden="true" />
                     <span>{isSendingForm ? t.contact.sending : t.contact.sendBtn}</span>
@@ -1628,39 +1559,36 @@ export default function App() {
         </section>
       </main>
 
-      {/* Quiet Editorial Footer */}
-      <footer className="bg-[#FFFFFF] border-t border-[#E2DDD3] py-10">
-        <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-[0.8125rem] text-[#5A5650] font-sans">
+      {/* Minimal Footer — no Privacy Policy or Terms */}
+      <footer className="bg-[#FFFFFF] border-t border-[#D6D0C4] py-10">
+        <div className="site-container max-w-[1180px] mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-[0.875rem] text-[#3D3A34] font-sans">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
             <BrandLogo size="sm" />
-            <span aria-hidden="true" className="hidden sm:inline text-[#C8C1B4]">·</span>
-            <span>info@saaguvalgus.eu</span>
-            <span aria-hidden="true" className="hidden sm:inline text-[#C8C1B4]">·</span>
+            <span aria-hidden="true" className="hidden sm:inline text-[#B8B0A2]">·</span>
+            <a href="mailto:info@saaguvalgus.eu" className="hover:text-[#0F4F2B]">
+              info@saaguvalgus.eu
+            </a>
+            <span aria-hidden="true" className="hidden sm:inline text-[#B8B0A2]">·</span>
             <span className="tabular-nums">© {new Date().getFullYear()}</span>
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
             <button
+              onClick={handleCopySiteLink}
+              className="hover:text-[#0F4F2B] font-medium cursor-pointer inline-flex items-center gap-1.5"
+            >
+              {copiedSiteLink ? <Check className="w-3.5 h-3.5 text-[#0F4F2B]" /> : <Link2 className="w-3.5 h-3.5" />}
+              <span>{copiedSiteLink ? (lang === 'en' ? 'Copied' : 'Kopeeritud') : (lang === 'en' ? 'Copy link' : 'Kopeeri link')}</span>
+            </button>
+            <button
               onClick={() => setIsPublicationsOpen(true)}
-              className="hover:text-[#16472A] cursor-pointer"
+              className="hover:text-[#0F4F2B] font-medium cursor-pointer"
             >
               {t.nav.publications}
             </button>
             <button
-              onClick={() => openLegalModal('privacy')}
-              className="hover:text-[#16472A] cursor-pointer"
-            >
-              Privaatsuspoliitika
-            </button>
-            <button
-              onClick={() => openLegalModal('terms')}
-              className="hover:text-[#16472A] cursor-pointer"
-            >
-              Kasutustingimused
-            </button>
-            <button
               onClick={openAdmin}
-              className="text-[#78726A] hover:text-[#16472A] cursor-pointer"
+              className="text-[#5C574F] hover:text-[#0F4F2B] cursor-pointer"
             >
               {t.footer.adminLink}
             </button>
@@ -1673,12 +1601,6 @@ export default function App() {
         onClose={() => setIsPublicationsOpen(false)}
         publications={publications}
         lang={lang}
-      />
-
-      <LegalModal
-        isOpen={isLegalModalOpen}
-        onClose={() => setIsLegalModalOpen(false)}
-        initialTab={legalModalTab}
       />
     </div>
   );

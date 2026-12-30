@@ -156,7 +156,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     file: File | null;
   }>({
     title: '',
-    author: 'Kirjastus Saagu Valgus',
+    author: 'Saagu Valgus',
     category: 'Infovoldik',
     description: '',
     pages: 2,
@@ -193,7 +193,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       if (onUploadPublication) {
         const created = await onUploadPublication({
           title: newPubData.title,
-          author: newPubData.author || 'Kirjastus Saagu Valgus',
+          author: newPubData.author || 'Saagu Valgus',
           category: newPubData.category || 'Trükis',
           description: newPubData.description || 'Trükis / infomaterjal',
           pages: Number(newPubData.pages) || 2,
@@ -216,7 +216,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       setNewPubModalOpen(false);
       setNewPubData({
         title: '',
-        author: 'Kirjastus Saagu Valgus',
+        author: 'Saagu Valgus',
         category: 'Infovoldik',
         description: '',
         pages: 2,
@@ -241,11 +241,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       return;
     }
     const docText = `======================================================
-KIRJASTUS SAAGU VALGUS - TRÜKIS
+SAAGU VALGUS - TRÜKIS
 ======================================================
 Pealkiri: ${pub.title}
 Kategooria: ${pub.category}
-Autor: ${pub.author || 'Kirjastus Saagu Valgus'}
+Autor: ${pub.author || 'Saagu Valgus'}
 Kuupäev: ${pub.uploadedAt}
 Kirjeldus: ${pub.description}
 
@@ -482,7 +482,7 @@ ${p.text}
               </div>
               <div>
                 <h1 className="text-base sm:text-lg font-bold font-display leading-tight">Admin & Tellimuste haldus</h1>
-                <p className="text-[11px] text-emerald-200">Kirjastus Saagu Valgus</p>
+                <p className="text-[11px] text-emerald-200">Saagu Valgus</p>
               </div>
             </div>
           </div>
@@ -949,7 +949,7 @@ ${p.text}
                           {msg.read ? 'Märgi uueks' : 'Märgi loetuks'}
                         </button>
                         <a
-                          href={`mailto:${msg.email}?subject=Vastus päringule Kirjastuselt Saagu Valgus`}
+                          href={`mailto:${msg.email}?subject=Vastus päringule (Saagu Valgus)`}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1a6838] text-white hover:bg-[#15542d] transition-colors"
                         >
                           Vasta
@@ -1033,7 +1033,7 @@ ${p.text}
                             {pub.title}
                           </h4>
                           <p className="text-xs text-stone-500">
-                            {pub.author || 'Kirjastus Saagu Valgus'} • {pub.pages || pub.contentPages?.length || 1} lk
+                            {pub.author || 'Saagu Valgus'} • {pub.pages || pub.contentPages?.length || 1} lk
                           </p>
                         </div>
                       </div>
@@ -1088,7 +1088,7 @@ ${p.text}
                   setEditingBook({
                     id: 'raamat-' + Date.now(),
                     title: '',
-                    author: 'Kirjastus Saagu Valgus',
+                    author: 'Saagu Valgus',
                     category: 'Vaimulik kirjandus',
                     description: '',
                     highlights: [''],
@@ -1388,7 +1388,7 @@ ${p.text}
                     const newBook: BookItem = {
                       id: `raamat-${Date.now().toString().slice(-4)}`,
                       title: 'Uus Raamat',
-                      author: 'Kirjastus Saagu Valgus',
+                      author: 'Saagu Valgus',
                       category: 'Vaimulik kirjandus',
                       description: 'Sisesta raamatu lühitutvustus...',
                       highlights: ['Põhiteema 1', 'Põhiteema 2'],
