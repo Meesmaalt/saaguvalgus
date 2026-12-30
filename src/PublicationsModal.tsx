@@ -149,7 +149,7 @@ export const PublicationsModal: React.FC<PublicationsModalProps> = ({
         <html lang="${lang}">
           <head>
             <meta charset="utf-8">
-            <title>${escape(currentPub.title)} - ${lang === 'en' ? 'Let There Be Light Publishing' : 'Kirjastus Saagu Valgus'}</title>
+            <title>${escape(currentPub.title)} - ${lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}</title>
             <style>
               @page { 
                 size: A4 portrait; 
@@ -241,20 +241,20 @@ export const PublicationsModal: React.FC<PublicationsModalProps> = ({
           <body>
             <div class="header">
               <div>
-                <div class="brand">${lang === 'en' ? 'Let There Be Light Publishing' : 'Kirjastus Saagu Valgus'}</div>
-                <div class="subbrand">${lang === 'en' ? 'Christian literature & evangelistic resources' : 'Vaimulik kirjandus ja evangeelne materjal'}</div>
+                <div class="brand">${lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}</div>
+                <div class="subbrand">${lang === 'en' ? 'Warning tract & spiritual truth' : 'Hoiatav trükis ja vaimulik tõde'}</div>
               </div>
               <div class="date">${new Date().toLocaleDateString(lang === 'en' ? 'en-US' : 'et-EE')}</div>
             </div>
 
-            <span class="category">${currentPub.category || (lang === 'en' ? 'Publication' : 'Trükis')}</span>
+            <span class="category">${currentPub.category || (lang === 'en' ? 'Tract' : 'Trükis')}</span>
             <h1 class="title">${escape(currentPub.title)}</h1>
             <p class="desc">${escape(currentPub.description)}</p>
 
             ${pagesHtml}
 
             <div class="footer">
-              <span>${lang === 'en' ? 'Let There Be Light Publishing • info@saaguvalgus.eu' : 'Kirjastus Saagu Valgus • info@saaguvalgus.eu'}</span>
+              <span>${lang === 'en' ? 'Let There Be Light · info@saaguvalgus.eu' : 'Saagu Valgus · info@saaguvalgus.eu'}</span>
               <span>www.saaguvalgus.eu</span>
             </div>
 
@@ -293,11 +293,11 @@ export const PublicationsModal: React.FC<PublicationsModalProps> = ({
     }
 
     const content = `======================================================
-${lang === 'en' ? 'LET THERE BE LIGHT PUBLISHING' : 'KIRJASTUS SAAGU VALGUS'}
+${lang === 'en' ? 'LET THERE BE LIGHT' : 'SAAGU VALGUS'}
 ======================================================
 ${lang === 'en' ? 'Title' : 'Pealkiri'}: ${currentPub?.title}
 ${lang === 'en' ? 'Category' : 'Kategooria'}: ${currentPub?.category}
-${lang === 'en' ? 'Author' : 'Autor'}: ${currentPub?.author || (lang === 'en' ? 'Let There Be Light Publishing' : 'Kirjastus Saagu Valgus')}
+${lang === 'en' ? 'Author' : 'Autor'}: ${currentPub?.author || (lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus')}
 ${lang === 'en' ? 'Date' : 'Kuupäev'}: ${currentPub?.uploadedAt || ''}
 ${lang === 'en' ? 'Description' : 'Kirjeldus'}: ${currentPub?.description}
 
@@ -312,7 +312,7 @@ ${p.text}
 `).join('\n------------------------------------------------------\n')}
 
 ======================================================
-${lang === 'en' ? 'Let There Be Light Publishing' : 'Kirjastus Saagu Valgus'}
+${lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}
 ${lang === 'en' ? 'Website' : 'Koduleht'}: https://saaguvalgus.eu
 ${lang === 'en' ? 'Email' : 'E-post'}: info@saaguvalgus.eu
 ======================================================`;
@@ -502,7 +502,7 @@ ${lang === 'en' ? 'Email' : 'E-post'}: info@saaguvalgus.eu
 
               {/* Sidebar Footer */}
               <div className="p-2.5 bg-stone-50 border-t border-stone-200 text-center text-[11px] text-stone-500">
-                {lang === 'en' ? 'Let There Be Light' : 'Kirjastus Saagu Valgus'}
+                {lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}
               </div>
             </div>
           )}
@@ -612,7 +612,7 @@ ${lang === 'en' ? 'Email' : 'E-post'}: info@saaguvalgus.eu
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-black uppercase tracking-widest text-[#1a6838]">
-                          {lang === 'en' ? 'Let There Be Light Publishing' : 'Kirjastus Saagu Valgus'}
+                          {lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}
                         </span>
                         <span className="text-stone-300">•</span>
                         <span className="text-xs font-bold text-stone-500 uppercase tracking-wider">
@@ -652,7 +652,6 @@ ${lang === 'en' ? 'Email' : 'E-post'}: info@saaguvalgus.eu
                   {/* Document Footer Callout */}
                   <div className="pt-6 border-t border-stone-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs sm:text-sm text-stone-500">
                     <div className="flex items-center gap-2">
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                       <span>{lang === 'en' ? 'Suitable for A4 home & church printing' : 'Trükis sobib väljaprintimiseks A4 lehena'}</span>
                     </div>
                     <div className="flex items-center gap-3">

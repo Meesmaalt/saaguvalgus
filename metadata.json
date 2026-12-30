@@ -1,6 +1,6 @@
 {
   "name": "Saagu Valgus - Valgus või Pimedus",
-  "description": "Vastused elu põhiküsimustele, vaimulikud teemad, tõestisündinud tunnistused, kirjastus Saagu Valgus raamatud ja trükised.",
+  "description": "Vastused elu põhiküsimustele, vaimulikud teemad, tõestisündinud tunnistused ja hoiatav trükis.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

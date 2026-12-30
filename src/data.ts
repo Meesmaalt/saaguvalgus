@@ -1,8 +1,8 @@
 import { SiteContent, PublicationItem, OrderItem, ContactMessage } from './types';
 
 export const INITIAL_SITE_CONTENT: SiteContent = {
-  brandName: 'Kirjastus Saagu Valgus',
-  brandTagline: 'Vaimuliku kirjanduse, elumuutvate tunnistuste ja evangeelsete materjalide kirjastamine Eestis.',
+  brandName: 'Saagu Valgus',
+  brandTagline: 'Vastused elu põhiküsimustele, elumuutvad tunnistused, hoiatav trükis ja palved.',
   contactEmail: 'info@saaguvalgus.eu',
   heroBadge: 'Valgus või pimedus?',
   heroTitle: 'Valgus või',
@@ -379,66 +379,11 @@ Kairi`
     }
   ],
 
-  // Publisher story & books without price tags
-  publisherStoryTitle: 'Kirjastuse Saagu Valgus sünnilugu',
-  publisherStoryText: 'Kirjastus Saagu Valgus sai alguse sügavast igatsusest tuua Eesti inimesteni selget, moonutamata ja elumuutvat vaimulikku kirjandust. Meie missiooniks on kirjastada raamatuid ja evangeelseid materjale, mis avavad silmi, aitavad vabaneda pimeduse pettustest ning juhivad inimesi elavasse suhtesse Jeesuse Kristusega.',
+  // Removed publishing house books & story
+  publisherStoryTitle: '',
+  publisherStoryText: '',
 
-  books: [
-    {
-      id: 'laps-ja-jumal',
-      title: 'Laps ja Jumal',
-      author: 'Kirjastus Saagu Valgus',
-      category: 'Lasteraamat',
-      description: 'Lasteraamatus "Laps ja Jumal" jagavad kristlike perede lapsed oma kogemusi Jumalaga - millisena nad oma Loojat näevad, mida Ta on nende elus teinud, kuidas nende palvetele vastanud, milliseid imesid teinud.',
-      highlights: [
-        'Kristlike perede laste ehedad kogemused Jumalaga',
-        'Millisena lapsed oma Loojat näevad ja mida Ta on nende elus teinud',
-        'Kuidas Jumal on laste palvetele vastanud ja milliseid imesid teinud'
-      ],
-      isFeatured: true,
-      isPreOrder: true,
-      showOnHomepage: true,
-      isVisible: true,
-      preOrderNote: 'Valmimisel',
-      releaseDate: 'Valmimisel'
-    },
-    {
-      id: 'ma-olin-saatana-vang',
-      title: 'Ma olin saatana vang',
-      author: 'Kirjastus Saagu Valgus',
-      category: 'Tõestisündinud vabanemislugu',
-      description: 'Vapustav ja tõestisündinud tunnistus inimesest, kes oli sügaval okultismi, nõiduse ja pimeduse köidikutes, kuid kelle Jeesus Kristus imeliselt ja täielikult vabastas.',
-      highlights: [
-        'Aus pilguheit esoteerika ja okultismi tegelikule vaimsele hinnale',
-        'Jeesuse Kristuse risti ja nime ülim meelevald kurjuse üle',
-        'Teejuht täieliku vabanemise, andestuse ja uue alguseni'
-      ],
-      isFeatured: true,
-      isPreOrder: true,
-      showOnHomepage: true,
-      isVisible: true,
-      preOrderNote: 'Valmimisel',
-      releaseDate: 'Valmimisel'
-    },
-    {
-      id: 'saagu-valgus-raamat',
-      title: 'Saagu Valgus: Tõde ja vabanemine',
-      author: 'Kirjastus Saagu Valgus',
-      category: 'Uus trükis / Vaimulik teejuht',
-      description: 'Kirjastuse Saagu Valgus uus põhjalik trükis ja käsiraamat, mis käsitleb süvitsi vaimseid küsimusi, vabastust kurjuse sidumistest ja elu Jumala armu valguses.',
-      highlights: [
-        'Süvendatud vastused 3 põhiküsimusele ja esoteerika ohtudele',
-        'Kodu ja vaimse territooriumi puhastamise täielik juhend',
-        'Ehedad tervenemis- ja vabanemistunnistused Eestist'
-      ],
-      isFeatured: true,
-      isPreOrder: true,
-      showOnHomepage: true,
-      isVisible: true,
-      preOrderNote: 'Valmimisel',
-      releaseDate: 'Valmimisel'
-    }
-  ],
+  books: [],
 
   // Support / Toetus
   support: {
@@ -453,7 +398,7 @@ Kairi`
     explanation: 'Lehe ja vaimuliku töö toetus',
     paypalEmail: 'kairioja777@proton.me',
     paypalNote: 'või tehes annetuse PayPal kontole:',
-    bookSalesNote: 'Raamatute müük ja trükiste tellimine toimub Saagu Valgus OÜ kaudu.',
+    bookSalesNote: '',
     supportGoals: []
   },
 
@@ -496,8 +441,8 @@ Meie igapäevast leiba anna meile tänapäev, ja anna meile andeks meie võlad, 
 
   googleAnalyticsId: '',
   maxHomepageBooks: 0,
-  metaTitle: 'Kirjastus Saagu Valgus | Valgus või pimedus?',
-  metaDescription: 'Kirjastus Saagu Valgus. Vastused elu põhiküsimustele, vaimulik tõde, elumuutvad tunnistused, vabanemine nõidusest ja new age\'ist ning vaimulikud raamatud ja trükised.'
+  metaTitle: 'Saagu Valgus | Valgus või pimedus?',
+  metaDescription: 'Vastused elu põhiküsimustele, vaimulik tõde, elumuutvad tunnistused, vabanemine nõidusest ja new age\'ist, hoiatav trükis ning palved.'
 };
 
 export const INITIAL_PUBLICATIONS: PublicationItem[] = [];

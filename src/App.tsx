@@ -1,29 +1,24 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  ShieldAlert, 
-  Mail, 
-  Check, 
-  Copy, 
-  Volume2, 
-  VolumeX, 
-  Lock, 
-  FileText, 
-  Eye, 
-  EyeOff, 
-  Building2, 
-  Heart,
+import {
+  Mail,
+  Check,
+  Copy,
+  Volume2,
+  VolumeX,
+  Lock,
+  FileText,
+  Eye,
+  EyeOff,
   Send,
-  ShieldCheck,
-  CreditCard,
   ChevronDown,
   ChevronUp,
   ExternalLink,
-  DollarSign,
   Menu,
-  X
+  X,
+  ArrowRight
 } from 'lucide-react';
 import { INITIAL_SITE_CONTENT, INITIAL_PUBLICATIONS } from './data';
-import { SiteContent, BookItem, OrderItem, ContactMessage, PublicationItem } from './types';
+import { SiteContent, OrderItem, ContactMessage, PublicationItem } from './types';
 import { AdminDashboard } from './AdminDashboard';
 import { PublicationsModal } from './PublicationsModal';
 import { LegalModal, LegalTab } from './LegalModal';
@@ -34,122 +29,72 @@ import { copyText } from './clipboard';
 import { SITE_CONTENT_EN, UI_TRANSLATIONS, Language } from './translations';
 import { initGA, analytics } from './analytics';
 
-import lapsJaJumalCover from './assets/images/book_laps_ja_jumal_1790963503364.jpg';
-import saatanaVangCover from './assets/images/book_saatana_vang_1790963515414.jpg';
-import saaguValgusCover from './assets/images/book_saagu_valgus_1790963525251.jpg';
-import heroPublisherImage from './assets/images/publisher_hero_image_1790963536689.jpg';
 import kairiOjaPhoto from './assets/images/kairi_oja_portrait_1791059785550.jpg';
 
-const STORAGE_KEY = 'saaguvalgus_site_content_v10';
+const ORANGE_BIBLE_PHOTO = '/assets/aistudio/1000106753_7c048bd7.jpg';
+const MATTHEW_CARD_PHOTO = '/assets/aistudio/1000106754_2d4a0f8d.jpg';
+const JAMES_MAGNET_PHOTO = '/assets/aistudio/1000106755_6e775a48.jpg';
+
+const STORAGE_KEY = 'saaguvalgus_site_content_v11';
 const ADMIN_SESSION_KEY = 'saaguvalgus_admin_session_v1';
 const LANG_STORAGE_KEY = 'saaguvalgus_lang';
 
 const INITIAL_ORDERS: OrderItem[] = [];
-
 const INITIAL_MESSAGES: ContactMessage[] = [];
 
-// Helper to render text with italicized "new age"
-const renderFormattedText = (text: string) => {
-  if (!text) return null;
-  const parts = text.split(/(new age)/i);
-  return (
-    <>
-      {parts.map((part, idx) => 
-        part.toLowerCase() === 'new age' ? (
-          <em key={idx} className="italic font-serif font-semibold text-[#14532D]">{part}</em>
-        ) : (
-          <span key={idx}>{part}</span>
-        )
-      )}
-    </>
-  );
-};
+const isScriptureParagraph = (trimmed: string) =>
+  trimmed.startsWith('“') ||
+  trimmed.startsWith('«') ||
+  trimmed.startsWith('"') ||
+  trimmed.includes('Piibel') ||
+  trimmed.includes('Bible') ||
+  trimmed.startsWith('Jeesus ütles') ||
+  trimmed.startsWith('Jesus said') ||
+  trimmed.startsWith('Ma kutsun täna') ||
+  trimmed.startsWith('I call heaven') ||
+  trimmed.includes('5. Ms') ||
+  trimmed.includes('5.Ms') ||
+  trimmed.includes('(5 Mos') ||
+  trimmed.includes('(5. Mos') ||
+  trimmed.includes('(5Ms') ||
+  trimmed.includes('(5.Ms') ||
+  trimmed.includes('Deuteronomy') ||
+  trimmed.includes('Ilm.') ||
+  trimmed.includes('(Ilmutuse') ||
+  trimmed.includes('Revelation') ||
+  trimmed.includes('2. Kr') ||
+  trimmed.includes('2 Corinthians') ||
+  trimmed.includes('Rm.') ||
+  trimmed.includes('(Rm 6:12') ||
+  trimmed.includes('(Gl 6:7') ||
+  trimmed.includes('(1 Joh 1:9') ||
+  trimmed.includes('(Lk 15:7') ||
+  trimmed.includes('(Mt 11:28') ||
+  trimmed.includes('(Ps 103:2') ||
+  trimmed.includes('(Õp 18:21') ||
+  trimmed.includes('(Mt 7:26-27') ||
+  trimmed.includes('Romans');
 
-// Helper for author prose paragraphs
 const renderAuthorParagraphs = (fullText: string) => {
   if (!fullText) return null;
   const paragraphs = fullText.split(/\n\s*\n/);
   return (
-    <div className="reading-prose space-y-5 font-serif text-base sm:text-lg leading-relaxed text-[#292524]">
+    <div className="reading-prose space-y-5 font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.82] text-[#2B2824]">
       {paragraphs.map((p, idx) => {
         const trimmed = p.trim();
-        const isBibleQuote = 
-          trimmed.startsWith('“') || 
-          trimmed.startsWith('«') || 
-          trimmed.startsWith('"') ||
-          trimmed.includes('Piibel') || 
-          trimmed.includes('Bible') || 
-          trimmed.startsWith('Jeesus ütles') || 
-          trimmed.startsWith('Jesus said') ||
-          trimmed.startsWith('Ma kutsun täna') ||
-          trimmed.startsWith('I call heaven') ||
-          trimmed.includes('5. Ms') ||
-          trimmed.includes('5.Ms') ||
-          trimmed.includes('Deuteronomy') ||
-          trimmed.includes('Ilm.') ||
-          trimmed.includes('Revelation') ||
-          trimmed.includes('2. Kr') ||
-          trimmed.includes('2 Corinthians') ||
-          trimmed.includes('Rm.') ||
-          trimmed.includes('Romans');
-        return (
-          <p 
-            key={idx} 
-            className={isBibleQuote ? 'p-5 sm:p-6 rounded-2xl bg-[#F5F0E6] border-l-4 border-[#14532D] text-[#14532D] font-serif font-semibold italic text-base sm:text-lg leading-relaxed shadow-2xs my-4' : 'text-stone-800 text-base sm:text-lg font-serif leading-relaxed'}
-          >
-            {trimmed}
-          </p>
-        );
-      })}
-    </div>
-  );
-};
-
-// Helper for rendering testimony story with formatting and large font
-const renderTestimonyParagraphs = (fullStory: string, isExpanded: boolean) => {
-  if (!fullStory) return null;
-  const rawParagraphs = fullStory.split(/\n\s*\n/);
-  const visibleParagraphs = isExpanded ? rawParagraphs : rawParagraphs.slice(0, 3);
-
-  return (
-    <div className="reading-prose space-y-6 font-serif text-lg sm:text-xl leading-relaxed text-[#292524]">
-      {visibleParagraphs.map((p, idx) => {
-        const trimmed = p.trim();
-
-        // Check for Scripture Quotes (kirjakohad) - keep them nicely separated
-        const isBibleQuote = 
-          trimmed.startsWith('“') || 
-          trimmed.startsWith('«') || 
-          (trimmed.startsWith('"') && trimmed.includes('Piibel')) ||
-          trimmed.includes('(5 Mos') ||
-          trimmed.includes('(5. Mos') ||
-          trimmed.includes('(5Ms') ||
-          trimmed.includes('(5.Ms') ||
-          trimmed.includes('(Ilmutuse') ||
-          trimmed.includes('(Rm 6:12') ||
-          trimmed.includes('(Gl 6:7') ||
-          trimmed.includes('(1 Joh 1:9') ||
-          trimmed.includes('(Lk 15:7') ||
-          trimmed.includes('(Mt 11:28') ||
-          trimmed.includes('(Ps 103:2') ||
-          trimmed.includes('(Õp 18:21') ||
-          trimmed.includes('(Mt 7:26-27') ||
-          trimmed.includes('Piibel)');
-
-        if (isBibleQuote) {
+        if (!trimmed) return null;
+        if (isScriptureParagraph(trimmed)) {
           return (
-            <div 
-              key={idx} 
-              className="p-5 sm:p-7 rounded-2xl bg-[#F5F0E6] border border-[#E2D7C8] border-l-4 border-l-[#14532D] text-[#14532D] font-serif font-semibold italic text-lg sm:text-xl leading-relaxed shadow-2xs my-4"
+            <blockquote
+              key={idx}
+              className="my-7 py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.225rem] leading-[1.7] text-[#16472A]"
             >
               {trimmed}
-            </div>
+            </blockquote>
           );
         }
-
-        // Clean, beautiful regular paragraph without heavy emphasis
         return (
-          <p key={idx} className="text-stone-800 text-lg sm:text-xl font-serif leading-relaxed">
+          <p key={idx} className="text-[#2B2824]">
             {trimmed}
           </p>
         );
@@ -158,12 +103,77 @@ const renderTestimonyParagraphs = (fullStory: string, isExpanded: boolean) => {
   );
 };
 
-// Map book object to its respective cover image
-const getBookCoverImage = (book: BookItem) => {
-  if (book.coverImage && book.coverImage.trim()) return book.coverImage;
-  if (book.id === 'laps-ja-jumal') return lapsJaJumalCover;
-  if (book.id === 'ma-olin-saatana-vang') return saatanaVangCover;
-  return saaguValgusCover;
+const renderTestimonyParagraphs = (fullStory: string, isExpanded: boolean) => {
+  if (!fullStory) return null;
+  const rawParagraphs = fullStory.split(/\n\s*\n/).filter((p) => p.trim());
+  const visibleParagraphs = isExpanded ? rawParagraphs : rawParagraphs.slice(0, 4);
+
+  return (
+    <div className="reading-prose space-y-5 font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.84] text-[#2B2824]">
+      {visibleParagraphs.map((p, idx) => {
+        const trimmed = p.trim();
+        if (isScriptureParagraph(trimmed)) {
+          return (
+            <blockquote
+              key={idx}
+              className="my-7 py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.2rem] leading-[1.7] text-[#16472A]"
+            >
+              {trimmed}
+            </blockquote>
+          );
+        }
+        return (
+          <p key={idx} className={idx === 0 ? 'drop-cap text-[#2B2824]' : 'text-[#2B2824]'}>
+            {trimmed}
+          </p>
+        );
+      })}
+    </div>
+  );
+};
+
+const PhotoFrame: React.FC<{
+  src: string;
+  alt: string;
+  caption?: string;
+  aspectClass?: string;
+  objectPositionClass?: string;
+  className?: string;
+}> = ({
+  src,
+  alt,
+  caption,
+  aspectClass = 'aspect-[4/3]',
+  objectPositionClass = 'object-center',
+  className = '',
+}) => {
+  const [failed, setFailed] = useState(false);
+
+  return (
+    <figure className={`m-0 ${className}`}>
+      <div className={`w-full overflow-hidden bg-[#ECE7DE] border border-[#E2DDD3] ${aspectClass}`}>
+        {failed ? (
+          <div className="w-full h-full flex items-center justify-center p-6 text-center text-sm font-serif italic text-[#5A5650]">
+            {caption || alt}
+          </div>
+        ) : (
+          <img
+            src={src}
+            alt={alt}
+            loading="lazy"
+            referrerPolicy="no-referrer"
+            onError={() => setFailed(true)}
+            className={`w-full h-full object-cover ${objectPositionClass}`}
+          />
+        )}
+      </div>
+      {caption && (
+        <figcaption className="mt-2.5 text-[0.8125rem] font-serif italic text-[#5A5650] leading-snug">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
 };
 
 export default function App() {
@@ -188,147 +198,136 @@ export default function App() {
   });
 
   const activeContent: SiteContent = React.useMemo(() => {
-    // Create a copy of content to preserve all cover images, configurations, and media
     const active = JSON.parse(JSON.stringify(content)) as SiteContent;
-    
+
     if (lang === 'en') {
       const enFallback = SITE_CONTENT_EN;
       const enOverrides = content.en || {};
-    
-    active.brandName = enOverrides.brandName || enFallback.brandName || active.brandName;
-    active.brandTagline = enOverrides.brandTagline || enFallback.brandTagline || active.brandTagline;
-    active.heroBadge = enOverrides.heroBadge || enFallback.heroBadge || active.heroBadge;
-    active.heroTitle = enOverrides.heroTitle || enFallback.heroTitle || active.heroTitle;
-    active.heroHighlight = enOverrides.heroHighlight || enFallback.heroHighlight || active.heroHighlight;
-    active.heroDescription = enOverrides.heroDescription || enFallback.heroDescription || active.heroDescription;
-    
-    if (active.primaryVerse) {
-      const enVerse = enOverrides.primaryVerse || enFallback.primaryVerse || {};
-      active.primaryVerse = {
-        ...active.primaryVerse,
-        ref: enVerse.ref || active.primaryVerse.ref,
-        text: enVerse.text || active.primaryVerse.text,
-        theme: enVerse.theme || active.primaryVerse.theme
-      };
-    }
-    
-    if (Array.isArray(active.coreVerses)) {
-      active.coreVerses = active.coreVerses.map((v, i) => {
-        const enVerse = enOverrides.coreVerses?.[i] || enFallback.coreVerses?.[i] || {};
-        return {
-          ...v,
-          ref: enVerse.ref || v.ref,
-          text: enVerse.text || v.text,
-          theme: enVerse.theme || v.theme
+
+      active.brandName = enOverrides.brandName || enFallback.brandName || active.brandName;
+      active.brandTagline = enOverrides.brandTagline || enFallback.brandTagline || active.brandTagline;
+      active.heroBadge = enOverrides.heroBadge || enFallback.heroBadge || active.heroBadge;
+      active.heroTitle = enOverrides.heroTitle || enFallback.heroTitle || active.heroTitle;
+      active.heroHighlight = enOverrides.heroHighlight || enFallback.heroHighlight || active.heroHighlight;
+      active.heroDescription = enOverrides.heroDescription || enFallback.heroDescription || active.heroDescription;
+
+      if (active.primaryVerse) {
+        const enVerse = enOverrides.primaryVerse || enFallback.primaryVerse || {};
+        active.primaryVerse = {
+          ...active.primaryVerse,
+          ref: enVerse.ref || active.primaryVerse.ref,
+          text: enVerse.text || active.primaryVerse.text,
+          theme: enVerse.theme || active.primaryVerse.theme
         };
-      });
-    }
-    
-    if (Array.isArray(active.centralQuestions)) {
-      active.centralQuestions = active.centralQuestions.map((q, i) => {
-        const enQ = enOverrides.centralQuestions?.[i] || enFallback.centralQuestions?.find((eq: any) => eq.id === q.id) || enFallback.centralQuestions?.[i] || {};
-        return {
-          ...q,
-          question: enQ.question || q.question,
-          fullText: enQ.fullText || q.fullText,
-          practicalSteps: enQ.practicalSteps || q.practicalSteps,
-          summary: enQ.summary || q.summary,
-          tractQuote: enQ.tractQuote || q.tractQuote,
-          biblicalAnswer: enQ.biblicalAnswer || q.biblicalAnswer
+      }
+
+      if (Array.isArray(active.coreVerses)) {
+        active.coreVerses = active.coreVerses.map((v, i) => {
+          const enVerse = enOverrides.coreVerses?.[i] || enFallback.coreVerses?.[i] || {};
+          return {
+            ...v,
+            ref: enVerse.ref || v.ref,
+            text: enVerse.text || v.text,
+            theme: enVerse.theme || v.theme
+          };
+        });
+      }
+
+      if (Array.isArray(active.centralQuestions)) {
+        active.centralQuestions = active.centralQuestions.map((q, i) => {
+          const enQ =
+            enOverrides.centralQuestions?.[i] ||
+            enFallback.centralQuestions?.find((eq: any) => eq.id === q.id) ||
+            enFallback.centralQuestions?.[i] ||
+            {};
+          return {
+            ...q,
+            question: enQ.question || q.question,
+            fullText: enQ.fullText || q.fullText,
+            practicalSteps: enQ.practicalSteps || q.practicalSteps,
+            summary: enQ.summary || q.summary,
+            tractQuote: enQ.tractQuote || q.tractQuote,
+            biblicalAnswer: enQ.biblicalAnswer || q.biblicalAnswer
+          };
+        });
+      }
+
+      active.cleanlinessTitle = enOverrides.cleanlinessTitle || enFallback.cleanlinessTitle || active.cleanlinessTitle;
+      active.cleanlinessSubtitle = enOverrides.cleanlinessSubtitle || enFallback.cleanlinessSubtitle || active.cleanlinessSubtitle;
+      active.cleanlinessDescription = enOverrides.cleanlinessDescription || enFallback.cleanlinessDescription || active.cleanlinessDescription;
+      if (Array.isArray(active.cleanlinessSteps)) {
+        active.cleanlinessSteps = active.cleanlinessSteps.map((s, i) => {
+          const enStep = enOverrides.cleanlinessSteps?.[i] || enFallback.cleanlinessSteps?.[i] || {};
+          return {
+            ...s,
+            title: enStep.title || s.title,
+            desc: enStep.desc || s.desc
+          };
+        });
+      }
+
+      if (active.support) {
+        const enSupport = enOverrides.support || enFallback.support || {};
+        active.support = {
+          ...active.support,
+          title: enSupport.title || active.support.title,
+          subtitle: enSupport.subtitle || active.support.subtitle,
+          description: enSupport.description || active.support.description,
+          reference: enSupport.reference || active.support.reference,
+          explanation: enSupport.explanation || active.support.explanation,
+          supportGoals: enSupport.supportGoals || active.support.supportGoals
         };
-      });
-    }
-    
-    active.cleanlinessTitle = enOverrides.cleanlinessTitle || enFallback.cleanlinessTitle || active.cleanlinessTitle;
-    active.cleanlinessSubtitle = enOverrides.cleanlinessSubtitle || enFallback.cleanlinessSubtitle || active.cleanlinessSubtitle;
-    active.cleanlinessDescription = enOverrides.cleanlinessDescription || enFallback.cleanlinessDescription || active.cleanlinessDescription;
-    if (Array.isArray(active.cleanlinessSteps)) {
-      active.cleanlinessSteps = active.cleanlinessSteps.map((s, i) => {
-        const enStep = enOverrides.cleanlinessSteps?.[i] || enFallback.cleanlinessSteps?.[i] || {};
-        return {
-          ...s,
-          title: enStep.title || s.title,
-          desc: enStep.desc || s.desc
+      }
+
+      active.salvationPrayerTitle = enOverrides.salvationPrayerTitle || enFallback.salvationPrayerTitle || active.salvationPrayerTitle;
+      active.salvationPrayerSubtitle = enOverrides.salvationPrayerSubtitle || enFallback.salvationPrayerSubtitle || active.salvationPrayerSubtitle;
+      active.salvationPrayerIntro = enOverrides.salvationPrayerIntro || enFallback.salvationPrayerIntro || active.salvationPrayerIntro;
+      active.salvationPrayerText = enOverrides.salvationPrayerText || enFallback.salvationPrayerText || active.salvationPrayerText;
+
+      if (active.lordPrayer) {
+        const enPrayer = enOverrides.lordPrayer || enFallback.lordPrayer || {};
+        active.lordPrayer = {
+          ...active.lordPrayer,
+          title: enPrayer.title || active.lordPrayer.title,
+          subtitle: enPrayer.subtitle || active.lordPrayer.subtitle,
+          intro: enPrayer.intro || active.lordPrayer.intro,
+          text: enPrayer.text || active.lordPrayer.text,
+          ref: enPrayer.ref || active.lordPrayer.ref
         };
-      });
-    }
-    
-    active.publisherStoryTitle = enOverrides.publisherStoryTitle || enFallback.publisherStoryTitle || active.publisherStoryTitle;
-    active.publisherStoryText = enOverrides.publisherStoryText || enFallback.publisherStoryText || active.publisherStoryText;
-    
-    if (Array.isArray(active.books)) {
-      active.books = active.books.map((b, i) => {
-        const enBook = enOverrides.books?.[i] || enFallback.books?.find((eb: any) => eb.id === b.id) || enFallback.books?.[i] || {};
-        return {
-          ...b,
-          title: enBook.title || b.title,
-          category: enBook.category || b.category,
-          description: enBook.description || b.description,
-          highlights: enBook.highlights || b.highlights,
-          preOrderNote: enBook.preOrderNote || b.preOrderNote,
-          releaseDate: enBook.releaseDate || b.releaseDate
-        };
-      });
-    }
-    
-    if (active.support) {
-      const enSupport = enOverrides.support || enFallback.support || {};
-      active.support = {
-        ...active.support,
-        title: enSupport.title || active.support.title,
-        subtitle: enSupport.subtitle || active.support.subtitle,
-        description: enSupport.description || active.support.description,
-        reference: enSupport.reference || active.support.reference,
-        explanation: enSupport.explanation || active.support.explanation,
-        supportGoals: enSupport.supportGoals || active.support.supportGoals
-      };
-    }
-    
-    active.salvationPrayerTitle = enOverrides.salvationPrayerTitle || enFallback.salvationPrayerTitle || active.salvationPrayerTitle;
-    active.salvationPrayerSubtitle = enOverrides.salvationPrayerSubtitle || enFallback.salvationPrayerSubtitle || active.salvationPrayerSubtitle;
-    active.salvationPrayerIntro = enOverrides.salvationPrayerIntro || enFallback.salvationPrayerIntro || active.salvationPrayerIntro;
-    active.salvationPrayerText = enOverrides.salvationPrayerText || enFallback.salvationPrayerText || active.salvationPrayerText;
-    
-    if (active.lordPrayer) {
-      const enPrayer = enOverrides.lordPrayer || enFallback.lordPrayer || {};
-      active.lordPrayer = {
-        ...active.lordPrayer,
-        title: enPrayer.title || active.lordPrayer.title,
-        subtitle: enPrayer.subtitle || active.lordPrayer.subtitle,
-        intro: enPrayer.intro || active.lordPrayer.intro,
-        text: enPrayer.text || active.lordPrayer.text,
-        ref: enPrayer.ref || active.lordPrayer.ref
-      };
+      }
+
+      if (Array.isArray(active.testimonials)) {
+        active.testimonials = active.testimonials.map((item, i) => {
+          const enT =
+            enOverrides.testimonials?.[i] ||
+            enFallback.testimonials?.find((et: any) => et.id === item.id) ||
+            enFallback.testimonials?.[i] ||
+            {};
+          return {
+            ...item,
+            title: enT.title || item.title,
+            person: enT.person || item.person,
+            summary: enT.summary || item.summary,
+            fullStory: enT.fullStory || item.fullStory,
+            facebookPageTitle: enT.facebookPageTitle || item.facebookPageTitle
+          };
+        });
+      }
     }
 
     if (Array.isArray(active.testimonials)) {
-      active.testimonials = active.testimonials.map((t, i) => {
-        const enT = enOverrides.testimonials?.[i] || enFallback.testimonials?.find((et: any) => et.id === t.id) || enFallback.testimonials?.[i] || {};
-        return {
-          ...t,
-          title: enT.title || t.title,
-          person: enT.person || t.person,
-          summary: enT.summary || t.summary,
-          fullStory: enT.fullStory || t.fullStory,
-          facebookPageTitle: enT.facebookPageTitle || t.facebookPageTitle
-        };
-      });
-    }
-    }
-    
-    // Always strictly filter out sample/placeholder testimonials and ensure valid photo & updated facebookUrl
-    if (Array.isArray(active.testimonials)) {
       active.testimonials = active.testimonials
-        .filter((t) => t.id !== 'vabanemine-esoteerikast' && t.id !== 'ime-ja-tervenemine')
-        .map((t) => ({
-          ...t,
-          facebookUrl: (!t.facebookUrl || t.facebookUrl === 'https://www.facebook.com/saaguvalgus') 
-            ? 'https://www.facebook.com/share/1DUothVLCF/' 
-            : t.facebookUrl,
-          image: t.image && !t.image.startsWith('/src/assets/') ? t.image : kairiOjaPhoto
+        .filter((item) => item.id !== 'vabanemine-esoteerikast' && item.id !== 'ime-ja-tervenemine')
+        .map((item) => ({
+          ...item,
+          facebookUrl:
+            !item.facebookUrl || item.facebookUrl === 'https://www.facebook.com/saaguvalgus'
+              ? 'https://www.facebook.com/share/1DUothVLCF/'
+              : item.facebookUrl,
+          image: item.image && !item.image.startsWith('/src/assets/') ? item.image : kairiOjaPhoto
         }));
     }
-    
+
     return active;
   }, [content, lang]);
 
@@ -342,7 +341,6 @@ export default function App() {
   const saveQueue = useRef(Promise.resolve());
   const saveRevision = useRef(0);
 
-  // Legal Modal State (Privaatsuspoliitika, Müügitingimused jne)
   const [isLegalModalOpen, setIsLegalModalOpen] = useState(false);
   const [legalModalTab, setLegalModalTab] = useState<LegalTab>('privacy');
 
@@ -351,7 +349,6 @@ export default function App() {
     setIsLegalModalOpen(true);
   };
 
-  // Strictly 3 Põhiküsimust
   const [activeCentralQuestion, setActiveCentralQuestion] = useState<string>('noidade-selgeltnagijate-vagi');
 
   const [copiedEmail, setCopiedEmail] = useState(false);
@@ -363,7 +360,10 @@ export default function App() {
   const [isSpeaking, setIsSpeaking] = useState(false);
   const [isSpeakingLordPrayer, setIsSpeakingLordPrayer] = useState(false);
   const [formSent, setFormSent] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [isSendingForm, setIsSendingForm] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', message: '' });
+  const [actionNotice, setActionNotice] = useState('');
 
   const [isAdminView, setIsAdminView] = useState(() => typeof window !== 'undefined' && window.location.hash === '#admin');
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState<boolean>(false);
@@ -372,6 +372,11 @@ export default function App() {
   const [adminAuthError, setAdminAuthError] = useState(false);
   const [adminAuthErrorMsg, setAdminAuthErrorMsg] = useState('');
   const [isLoggingIn, setIsLoggingIn] = useState(false);
+
+  const showNotice = (message: string) => {
+    setActionNotice(message);
+    setTimeout(() => setActionNotice(''), 3000);
+  };
 
   const handleSetLanguage = (newLang: Language) => {
     setLang(newLang);
@@ -387,26 +392,31 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.lang = lang;
-    document.title = lang === 'en'
-      ? 'Let There Be Light Publishing | Christian Literature & Evangelistic Resources'
-      : (activeContent.metaTitle || 'Kirjastus Saagu Valgus | Vaimulik kirjandus ja evangeelsed materjalid');
+    document.title =
+      lang === 'en'
+        ? 'Let There Be Light | Light or darkness?'
+        : activeContent.metaTitle || 'Saagu Valgus | Valgus või pimedus?';
     const description = document.querySelector('meta[name="description"]');
-    if (description && activeContent.metaDescription) description.setAttribute('content', activeContent.metaDescription);
+    if (description && activeContent.metaDescription) {
+      description.setAttribute('content', activeContent.metaDescription);
+    }
   }, [lang, activeContent.metaTitle, activeContent.metaDescription]);
 
   useEffect(() => {
     api.fetchContent().then(setContent).catch(console.error);
     api.fetchPublications().then(setPublications).catch(console.error);
 
-
     const token = sessionStorage.getItem(ADMIN_SESSION_KEY);
     if (token) {
-      api.verifySession(token).then((valid) => {
-        setIsAdminAuthenticated(valid);
-        if (!valid) sessionStorage.removeItem(ADMIN_SESSION_KEY);
-      }).catch(() => {
-        setIsAdminAuthenticated(false);
-      });
+      api
+        .verifySession(token)
+        .then((valid) => {
+          setIsAdminAuthenticated(valid);
+          if (!valid) sessionStorage.removeItem(ADMIN_SESSION_KEY);
+        })
+        .catch(() => {
+          setIsAdminAuthenticated(false);
+        });
     }
   }, []);
 
@@ -470,32 +480,25 @@ export default function App() {
     setContent(newContent);
     const revision = ++saveRevision.current;
     setSaveStatus('saving');
-    // Serialize autosaves so an older response cannot overwrite a newer edit.
-    saveQueue.current = saveQueue.current.catch(() => {}).then(async () => {
-      if (revision !== saveRevision.current) return;
-      try {
-        await api.saveContent(newContent);
-        if (revision === saveRevision.current) setSaveStatus('saved');
-      } catch (error) {
-        if (revision === saveRevision.current) {
-          setSaveStatus('error');
-          setSaveError((error as Error).message);
+    saveQueue.current = saveQueue.current
+      .catch(() => {})
+      .then(async () => {
+        if (revision !== saveRevision.current) return;
+        try {
+          await api.saveContent(newContent);
+          if (revision === saveRevision.current) setSaveStatus('saved');
+        } catch (error) {
+          if (revision === saveRevision.current) {
+            setSaveStatus('error');
+            setSaveError((error as Error).message);
+          }
         }
-      }
-    });
+      });
   };
 
-  const saveOrders = (newOrders: OrderItem[]) => {
-    setOrders(newOrders);
-  };
-
-  const saveMessages = (newMessages: ContactMessage[]) => {
-    setMessages(newMessages);
-  };
-
-  const savePublications = (newPubs: PublicationItem[]) => {
-    setPublications(newPubs);
-  };
+  const saveOrders = (newOrders: OrderItem[]) => setOrders(newOrders);
+  const saveMessages = (newMessages: ContactMessage[]) => setMessages(newMessages);
+  const savePublications = (newPubs: PublicationItem[]) => setPublications(newPubs);
 
   const handleUploadPublication = async (data: {
     title: string;
@@ -509,30 +512,34 @@ export default function App() {
     contentPages?: any[];
   }) => {
     const created = await api.uploadPublication(data);
-    setPublications(prev => [created, ...prev]);
+    setPublications((prev) => [created, ...prev]);
     return created;
   };
 
   const handleDeletePublication = async (id: string) => {
     await api.deletePublication(id);
-    setPublications(prev => prev.filter(p => p.id !== id));
+    setPublications((prev) => prev.filter((p) => p.id !== id));
   };
 
   const handleContactSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.message) return;
+    setFormError('');
+    setIsSendingForm(true);
     analytics.trackContactMessage();
     try {
       const created = await api.createMessage({
         name: formData.name,
         email: formData.email,
-        message: formData.message,
+        message: formData.message
       });
-      setMessages(prev => [created, ...prev]);
+      setMessages((prev) => [created, ...prev]);
       setFormSent(true);
       setFormData({ name: '', email: '', message: '' });
     } catch (err) {
-      alert((err as Error).message || 'Sõnumi saatmine ebaõnnestus. Palun proovi uuesti.');
+      setFormError((err as Error).message || 'Sõnumi saatmine ebaõnnestus. Palun proovi uuesti.');
+    } finally {
+      setIsSendingForm(false);
     }
   };
 
@@ -542,7 +549,7 @@ export default function App() {
         const resetContent = await api.resetContent();
         setContent(resetContent);
       } catch (err) {
-        alert((err as Error).message);
+        showNotice((err as Error).message);
       }
     }
   };
@@ -573,7 +580,7 @@ export default function App() {
         setAdminAuthError(true);
         setAdminAuthErrorMsg(res.error || 'Vale parool!');
       }
-    } catch (err: any) {
+    } catch {
       setAdminAuthError(true);
       setAdminAuthErrorMsg('Vale parool!');
     } finally {
@@ -603,40 +610,55 @@ export default function App() {
       setCopiedEmail(true);
       analytics.trackBankDetailsCopy('email');
       setTimeout(() => setCopiedEmail(false), 2000);
-    } catch (error) { alert((error as Error).message); }
+    } catch (error) {
+      showNotice((error as Error).message);
+    }
   };
+
   const handleCopyIban = async () => {
     try {
       await copyText(activeContent.support.iban);
       setCopiedIban(true);
       analytics.trackBankDetailsCopy('iban');
       setTimeout(() => setCopiedIban(false), 2000);
-    } catch (error) { alert((error as Error).message); }
+    } catch (error) {
+      showNotice((error as Error).message);
+    }
   };
+
   const handleCopyPaypal = async () => {
     try {
-      await copyText(activeContent.support.paypalEmail || 'Kairioja777@proton.me');
+      await copyText(activeContent.support.paypalEmail || 'kairioja777@proton.me');
       setCopiedPaypal(true);
       analytics.trackBankDetailsCopy('paypal');
       setTimeout(() => setCopiedPaypal(false), 2000);
-    } catch (error) { alert((error as Error).message); }
+    } catch (error) {
+      showNotice((error as Error).message);
+    }
   };
+
   const handleCopyPrayer = async () => {
     try {
       await copyText(activeContent.salvationPrayerText);
       setCopiedPrayer(true);
       analytics.trackPrayerCopy('salvation');
       setTimeout(() => setCopiedPrayer(false), 2000);
-    } catch (error) { alert((error as Error).message); }
+    } catch (error) {
+      showNotice((error as Error).message);
+    }
   };
+
   const handleCopyLordPrayer = async () => {
     try {
       await copyText(activeContent.lordPrayer.text);
       setCopiedLordPrayer(true);
       analytics.trackPrayerCopy('lords_prayer');
       setTimeout(() => setCopiedLordPrayer(false), 2000);
-    } catch (error) { alert((error as Error).message); }
+    } catch (error) {
+      showNotice((error as Error).message);
+    }
   };
+
   const toggleSpeech = () => {
     if ('speechSynthesis' in window) {
       setIsSpeakingLordPrayer(false);
@@ -680,65 +702,67 @@ export default function App() {
   if (isAdminView) {
     if (!isAdminAuthenticated) {
       return (
-        <div className="min-h-screen bg-[#FAF7F2] flex flex-col items-center justify-center p-4">
-          <div className="bg-white rounded-2xl border border-[#E7E0D5] p-8 sm:p-10 shadow-lg max-w-md w-full space-y-6 text-center">
-            <div className="w-12 h-12 rounded-xl bg-[#14532D] text-white flex items-center justify-center mx-auto shadow-sm">
-              <Lock className="w-6 h-6 text-amber-300" />
+        <div className="min-h-screen bg-[#FBF9F5] flex flex-col items-center justify-center p-4">
+          <div className="bg-white border border-[#E2DDD3] p-8 sm:p-10 max-w-md w-full space-y-6 text-center">
+            <div className="w-11 h-11 bg-[#16472A] text-white flex items-center justify-center mx-auto">
+              <Lock className="w-5 h-5" />
             </div>
-            
+
             <div className="space-y-1">
-              <h2 className="text-2xl font-bold font-display text-[#1C1917]">{activeContent.brandName}</h2>
-              <p className="text-xs text-stone-500 uppercase tracking-widest font-sans">{t.footer.adminLink}</p>
+              <h2 className="text-3xl font-editorial font-semibold text-[#1F1D1A]">
+                {lang === 'en' ? 'Let There Be Light' : 'Saagu Valgus'}
+              </h2>
+              <p className="text-xs text-[#5A5650] font-sans">Admin</p>
             </div>
 
             <form onSubmit={handleAdminLogin} className="space-y-4 text-left">
               <div>
-                <label className="block text-xs font-bold text-stone-700 mb-1.5 flex items-center justify-between">
-                  <span>Admin parool</span>
-                  <span className="text-[11px] text-stone-400">Turvaline sisselogimine</span>
+                <label className="block text-xs font-medium text-[#1F1D1A] mb-1.5">
+                  Admin parool
                 </label>
                 <div className="relative">
                   <input
-                    type={showPassword ? "text" : "password"}
+                    type={showPassword ? 'text' : 'password'}
                     placeholder="Sisesta administraatori parool"
                     value={adminPasswordInput}
                     onChange={(e) => {
                       setAdminPasswordInput(e.target.value);
                       if (adminAuthError) setAdminAuthError(false);
                     }}
-                    className="w-full pl-4 pr-11 py-3 rounded-xl border border-[#E7E0D5] text-sm focus:ring-2 focus:ring-[#14532D] focus:outline-none bg-[#FAF7F2]"
+                    className="w-full pl-3.5 pr-11 py-2.5 border border-[#D4CEC2] text-sm focus:border-[#16472A] focus:outline-none bg-[#FBF9F5]"
                     autoFocus
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-stone-400 hover:text-stone-700 cursor-pointer"
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#5A5650] hover:text-[#1F1D1A] cursor-pointer"
+                    aria-label={showPassword ? 'Peida parool' : 'Näita parooli'}
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {adminAuthError && (
-                  <div className="mt-2 p-2.5 rounded-xl bg-red-50 border border-red-200 text-xs text-red-700 font-medium">
+                  <p role="alert" className="mt-2 text-xs text-red-700">
                     {adminAuthErrorMsg}
-                  </div>
+                  </p>
                 )}
               </div>
 
               <button
                 type="submit"
                 disabled={isLoggingIn}
-                className="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-semibold text-sm transition-colors cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-2.5 bg-[#16472A] hover:bg-[#113821] text-white font-medium text-sm transition-colors cursor-pointer"
               >
-                {isLoggingIn ? <span>Kontrollin...</span> : <span>Logi administraatorina sisse</span>}
+                {isLoggingIn ? 'Kontrollin...' : 'Logi sisse'}
               </button>
             </form>
 
-            <div className="pt-2 border-t border-stone-100">
+            <div className="pt-4 border-t border-[#E2DDD3]">
               <button
                 onClick={closeAdmin}
-                className="text-xs text-stone-500 hover:text-stone-800 font-semibold cursor-pointer"
+                className="text-xs text-[#5A5650] hover:text-[#16472A] cursor-pointer"
               >
-                ← Tagasi avalikule lehele
+                ← Tagasi lehele
               </button>
             </div>
           </div>
@@ -769,362 +793,440 @@ export default function App() {
     );
   }
 
+  const currentQuestion =
+    activeContent.centralQuestions.find((q) => q.id === activeCentralQuestion) ||
+    activeContent.centralQuestions[0];
+
+  const primaryVerse = activeContent.primaryVerse;
+  const secondaryVerses = (activeContent.coreVerses || []).slice(1);
+
   return (
-    <div style={designStyle(design)} data-body-font={design.bodyFont} data-heading-font={design.headingFont} className="min-h-screen bg-[#FAF7F2] text-[#1C1917] flex flex-col font-sans selection:bg-[#14532D]/15 selection:text-[#14532D] relative overflow-x-hidden public-site">
-      
-      <a href="#kusimused" className="skip-link">{lang === 'en' ? 'Skip to content' : 'Liigu sisuni'}</a>
-      {/* Top Bar with Official Brand Logo */}
-      <header className="sticky top-0 z-40 bg-[#FAF7F2]/95 backdrop-blur-md border-b border-[#E7E0D5] shadow-2xs">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-20 site-header-inner flex items-center justify-between gap-4">
-          
-          {/* Zone 1: Official Brand Logo */}
-          <a href="#" className="flex items-center hover:opacity-90 transition-opacity">
+    <div
+      style={designStyle(design)}
+      data-body-font={design.bodyFont}
+      data-heading-font={design.headingFont}
+      className="min-h-screen bg-[#FBF9F5] text-[#1F1D1A] flex flex-col font-sans selection:bg-[#16472A]/15 selection:text-[#16472A] relative overflow-x-hidden public-site"
+    >
+      <a href="#kusimused" className="skip-link">
+        {lang === 'en' ? 'Skip to content' : 'Liigu sisuni'}
+      </a>
+
+      {/* Quiet Editorial Top Bar — 3 clean zones */}
+      <header className="sticky top-0 z-40 bg-[#FBF9F5]/95 backdrop-blur-sm border-b border-[#E2DDD3]">
+        <div className="max-w-6xl mx-auto px-5 sm:px-8 h-[4.5rem] site-header-inner flex items-center justify-between gap-4 lg:gap-8">
+          {/* Zone 1: Clean single-line wordmark */}
+          <a href="#" className="hover:opacity-80 transition-opacity shrink-0">
             <BrandLogo size="md" />
           </a>
 
-          {/* Zone 2: Clean Navigation Links */}
-          <nav className="hidden md:flex min-w-0 flex-wrap justify-center items-center gap-x-5 gap-y-2 text-xs sm:text-sm font-medium text-stone-700">
-            <button onClick={() => scrollTo('tunnistused')} className="hover:text-[#14532D] transition-colors cursor-pointer">
+          {/* Zone 2: Concise single-line navigation links */}
+          <nav
+            aria-label={lang === 'en' ? 'Main navigation' : 'Peamenüü'}
+            className="hidden md:flex items-center gap-6 lg:gap-7 text-[0.875rem] font-medium text-[#3F3B36]"
+          >
+            <button onClick={() => scrollTo('kusimused')} className="nav-link hover:text-[#16472A] cursor-pointer">
+              {t.nav.topics}
+            </button>
+            <button onClick={() => scrollTo('tunnistused')} className="nav-link hover:text-[#16472A] cursor-pointer">
               {t.nav.testimonials}
             </button>
-            <button onClick={() => scrollTo('kirjastus')} className="hover:text-[#14532D] transition-colors cursor-pointer">
-              {t.nav.books}
-            </button>
-            <button 
-              onClick={() => setIsPublicationsOpen(true)} 
-              className="hover:text-[#14532D] font-bold text-[#14532D] transition-colors cursor-pointer flex items-center gap-1"
-            >
-              <FileText className="w-3.5 h-3.5 text-[#14532D]" />
-              <span>{t.nav.publications}</span>
-            </button>
-            <button onClick={() => scrollTo('toetus')} className="hover:text-[#14532D] transition-colors cursor-pointer">
-              {t.nav.support}
-            </button>
-            <button onClick={() => scrollTo('paastepalve')} className="hover:text-[#14532D] font-bold text-[#14532D] transition-colors cursor-pointer">
+            <button onClick={() => scrollTo('paastepalve')} className="nav-link hover:text-[#16472A] cursor-pointer">
               {t.nav.prayer}
             </button>
-            <button onClick={() => scrollTo('kontakt')} className="hover:text-[#14532D] transition-colors cursor-pointer">
+            <button onClick={() => scrollTo('toetus')} className="nav-link hover:text-[#16472A] cursor-pointer">
+              {t.nav.support}
+            </button>
+            <button onClick={() => scrollTo('kontakt')} className="nav-link hover:text-[#16472A] cursor-pointer">
               {t.nav.contact}
             </button>
           </nav>
 
-          <button type="button" className="md:hidden mobile-menu-button" aria-expanded={mobileNavOpen}
-            aria-controls="mobile-navigation" aria-label={lang === 'en' ? 'Menu' : 'Menüü'} onClick={() => setMobileNavOpen(!mobileNavOpen)}>
-            {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
-          {/* Zone 3: Language & PDF Action Button */}
+          {/* Zone 3: Language switcher + prominent Warning Tract CTA */}
           <div className="flex items-center gap-3 shrink-0">
-            <div className="flex items-center text-xs font-semibold text-stone-600 border border-[#E2D7C8] rounded-lg p-0.5 bg-white">
+            <div className="hidden sm:flex items-center text-xs text-[#5A5650] gap-1.5 mr-1">
               <button
                 onClick={() => handleSetLanguage('et')}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                  lang === 'et' ? 'bg-[#14532D] text-white font-bold' : 'hover:text-stone-900'
+                className={`cursor-pointer whitespace-nowrap px-1 py-0.5 transition-colors ${
+                  lang === 'et' ? 'text-[#16472A] font-semibold underline underline-offset-4' : 'hover:text-[#1F1D1A]'
                 }`}
               >
                 ET
               </button>
+              <span aria-hidden="true" className="text-[#C8C1B4]">/</span>
               <button
                 onClick={() => handleSetLanguage('en')}
-                className={`px-2.5 py-1 rounded-md transition-colors cursor-pointer ${
-                  lang === 'en' ? 'bg-[#14532D] text-white font-bold' : 'hover:text-stone-900'
+                className={`cursor-pointer whitespace-nowrap px-1 py-0.5 transition-colors ${
+                  lang === 'en' ? 'text-[#16472A] font-semibold underline underline-offset-4' : 'hover:text-[#1F1D1A]'
                 }`}
               >
-                ENG
+                EN
               </button>
             </div>
 
             <button
               onClick={() => setIsPublicationsOpen(true)}
-              className="px-4 py-2 rounded-lg bg-[#14532D] hover:bg-[#0F3D24] text-white text-xs font-semibold transition-colors cursor-pointer shadow-2xs whitespace-nowrap flex items-center gap-1.5"
+              className="px-4 py-2 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] text-[0.8125rem] sm:text-[0.875rem] font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center gap-2"
             >
-              <FileText className="w-3.5 h-3.5 text-amber-300" />
+              <FileText className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{t.nav.publications}</span>
+            </button>
+
+            <button
+              type="button"
+              className="md:hidden mobile-menu-button cursor-pointer"
+              aria-expanded={mobileNavOpen}
+              aria-controls="mobile-navigation"
+              aria-label={lang === 'en' ? 'Menu' : 'Menüü'}
+              onClick={() => setMobileNavOpen(!mobileNavOpen)}
+            >
+              {mobileNavOpen ? <X size={20} /> : <Menu size={20} />}
             </button>
           </div>
         </div>
-        {mobileNavOpen && <nav id="mobile-navigation" className="md:hidden mobile-navigation" aria-label={lang === 'en' ? 'Navigation' : 'Navigeerimine'}>
-          {[
-            ['kusimused', lang === 'en' ? 'Questions' : 'Põhiküsimused'],
-            ['tunnistused', t.nav.testimonials], ['kirjastus', t.nav.books],
-            ['toetus', t.nav.support], ['paastepalve', t.nav.prayer], ['kontakt', t.nav.contact]
-          ].map(([id, label]) => <a key={id} href={`#${id}`} onClick={() => setMobileNavOpen(false)}>{label}</a>)}
-        </nav>}
+
+        {mobileNavOpen && (
+          <nav
+            id="mobile-navigation"
+            className="md:hidden mobile-navigation"
+            aria-label={lang === 'en' ? 'Navigation' : 'Navigeerimine'}
+          >
+            <button
+              onClick={() => {
+                setMobileNavOpen(false);
+                setIsPublicationsOpen(true);
+              }}
+              className="font-medium text-[#16472A] cursor-pointer"
+            >
+              {t.nav.publications}
+            </button>
+            {[
+              ['kusimused', t.nav.topics],
+              ['puhas-kodu', t.nav.cleanHome],
+              ['tunnistused', t.nav.testimonials],
+              ['paastepalve', t.nav.prayer],
+              ['toetus', t.nav.support],
+              ['kontakt', t.nav.contact]
+            ].map(([id, label]) => (
+              <a key={id} href={`#${id}`} onClick={() => setMobileNavOpen(false)}>
+                {label}
+              </a>
+            ))}
+            <div className="col-span-2 flex items-center gap-3 pt-2.5 text-xs text-[#5A5650]">
+              <button
+                onClick={() => handleSetLanguage('et')}
+                className={`border-0 py-1 cursor-pointer ${lang === 'et' ? 'text-[#16472A] font-semibold underline underline-offset-4' : ''}`}
+              >
+                Eesti
+              </button>
+              <span aria-hidden="true" className="text-[#C8C1B4]">/</span>
+              <button
+                onClick={() => handleSetLanguage('en')}
+                className={`border-0 py-1 cursor-pointer ${lang === 'en' ? 'text-[#16472A] font-semibold underline underline-offset-4' : ''}`}
+              >
+                English
+              </button>
+            </div>
+          </nav>
+        )}
       </header>
 
-      <main>
-      {/* Hero Section WITH 3 PÕHIKÜSIMUST FRONT & CENTER */}
-      <section id="kusimused" className="site-hero relative pt-10 pb-16 sm:pt-14 sm:pb-20 border-b border-[#E7E0D5] bg-[#FAF7F2] paper-grain">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-          
-          <div className="text-center space-y-3 max-w-3xl mx-auto">
-            <span className="text-xs font-semibold tracking-widest text-[#9A3412] uppercase font-sans">
-              {activeContent.brandName}
-            </span>
+      {actionNotice && (
+        <div
+          role="status"
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-[#1F1D1A] text-[#FBF9F5] px-5 py-2.5 text-sm shadow-sm"
+        >
+          {actionNotice}
+        </div>
+      )}
 
-            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-serif font-bold text-[#1C1917] tracking-tight leading-[1.12]">
-              {activeContent.heroTitle} <span className="text-[#14532D] italic">{activeContent.heroHighlight}</span>
-            </h1>
-
-            <p className="text-base sm:text-lg font-serif text-[#292524] leading-relaxed italic max-w-2xl mx-auto">
-              «{activeContent.heroDescription}»
-            </p>
-          </div>
-
-          {/* ========================================================================= */}
-          {/* THE 3 CORE QUESTIONS (3 PÕHIKÜSIMUST) COMFORTABLY VISIBLE FRONT AND CENTER */}
-          {/* ========================================================================= */}
-          <div className="space-y-6 pt-2">
-            
-            <div className="flex items-center justify-between border-b border-[#E2D7C8] pb-3">
-              <h2 className="text-xl sm:text-2xl font-serif font-bold text-[#1C1917]">
-                {lang === 'en' ? '3 Core Questions' : '3 Põhiküsimust'}
-              </h2>
-              <span className="text-xs font-semibold text-stone-500 font-sans">
-                {lang === 'en' ? 'Select question to read answer:' : 'Vali küsimus vastuse lugemiseks:'}
-              </span>
+      <main className="flex-1">
+        {/* HERO + 3 CORE QUESTIONS */}
+        <section id="kusimused" className="site-hero bg-[#FBF9F5] border-b border-[#E2DDD3]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8">
+            {/* Quiet centered editorial masthead — no automatic prefix label */}
+            <div className="max-w-3xl mx-auto text-center pb-12 sm:pb-16 space-y-6">
+              <h1 className="font-editorial font-medium text-[#1F1D1A] tracking-[-0.02em] leading-[1.06]">
+                {activeContent.heroTitle}{' '}
+                <span className="italic text-[#16472A]">{activeContent.heroHighlight}</span>
+              </h1>
+              <p className="font-serif text-[1.0625rem] sm:text-[1.1875rem] leading-[1.78] text-[#45413B] max-w-[58ch] mx-auto">
+                {activeContent.heroDescription}
+              </p>
             </div>
 
-            {/* The 3 Question Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-              {activeContent.centralQuestions.map((q) => {
-                const isSelected = activeCentralQuestion === q.id;
-                return (
-                  <button
-                    key={q.id}
-                    aria-pressed={isSelected}
-                    aria-controls="question-answer"
-                    onClick={() => setActiveCentralQuestion(q.id)}
-                    className={`p-6 sm:p-7 rounded-3xl border text-left transition-all duration-200 cursor-pointer flex flex-col justify-between gap-5 relative overflow-hidden ${
-                      isSelected 
-                        ? 'bg-[#14532D] text-white border-[#14532D] shadow-sm'
-                        : 'bg-white hover:bg-[#F5F0E6] border-[#E2D7C8] text-[#1C1917] shadow-2xs'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between text-xs font-sans">
-                      <span className={`font-mono font-extrabold text-sm px-2.5 py-1 rounded-lg ${isSelected ? 'bg-emerald-900/60 text-amber-300' : 'bg-[#F5F0E6] text-[#9A3412]'}`}>
-                        0{q.number}.
-                      </span>
-                      <span className={`font-semibold ${isSelected ? 'text-emerald-200' : 'text-stone-500'}`}>
-                        {lang === 'en' ? 'Core Question' : 'Põhiküsimus'}
-                      </span>
-                    </div>
-
-                    <h3 className={`font-serif font-bold text-lg sm:text-xl leading-snug ${isSelected ? 'text-white' : 'text-[#1C1917]'}`}>
-                      {q.question}
-                    </h3>
-
-                    <div className={`text-xs font-bold pt-3 border-t flex items-center justify-between font-sans ${
-                      isSelected ? 'border-emerald-800/80 text-amber-300' : 'border-[#E2D7C8] text-[#14532D]'
-                    }`}>
-                      <span>{lang === 'en' ? 'Read full answer' : 'Loe vastust & tõde'}</span>
-                      <span className="text-base">→</span>
-                    </div>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Full Answer Reader for Selected Question */}
-            {(() => {
-              const current = activeContent.centralQuestions.find(q => q.id === activeCentralQuestion) || activeContent.centralQuestions[0];
-              if (!current) return null;
-              return (
-                <div id="question-answer" className="answer-reader bg-white rounded-3xl border border-[#E2D7C8] border-t-4 border-t-[#14532D] p-6 sm:p-10 shadow-md space-y-8 text-left relative">
-                  
-                  <div className="border-b border-[#E2D7C8] pb-6 space-y-2">
-                    <div className="flex items-center gap-3 text-xs text-stone-500 font-sans">
-                      <span className="font-mono font-bold text-[#9A3412] text-sm px-3 py-1 bg-[#F5F0E6] rounded-lg">{lang === 'en' ? 'Question' : 'Põhiküsimus'} 0{current.number}.</span>
-                      <span className="font-semibold">{lang === 'en' ? 'Spiritual Truth' : 'Vaimulik tõde & Piibellik vastus'}</span>
-                    </div>
-                    <h3 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1C1917] leading-tight pt-1">
-                      {current.question}
-                    </h3>
-                  </div>
-
-                  {/* Author Prose */}
-                  <div>
-                    {renderAuthorParagraphs(current.fullText)}
-                  </div>
-
-                  {current.id === 'jooga-tegelik-olemus' && (
-                    <a
-                      href="https://www.facebook.com/share/v/1C2nsJErpn/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 rounded-xl border border-[#E2D7C8] bg-[#F5F0E6] px-5 py-3 text-sm font-semibold text-[#14532D] hover:bg-[#EBE5DA] transition-colors"
-                    >
-                      <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
-                      {lang === 'en' ? 'Watch the video on Facebook' : 'Vaata videot Facebookis'}
-                    </a>
-                  )}
-
-                  {/* Practical Steps */}
-                  {current.practicalSteps && (
-                    <div className="p-6 rounded-2xl bg-[#F5F0E6] border border-[#E2D7C8] space-y-3">
-                      <h5 className="font-sans font-bold text-[#14532D] text-sm sm:text-base flex items-center gap-2">
-                        <ShieldAlert className="w-5 h-5 text-[#14532D]" />
-                        <span>{t.questions.practicalSteps}</span>
-                      </h5>
-                      <ul className="space-y-2 text-sm font-serif text-stone-800">
-                        {current.practicalSteps.map((step, i) => (
-                          <li key={i} className="flex items-start gap-3">
-                            <span className="font-sans font-bold text-[#14532D] text-xs mt-0.5">0{i+1}.</span>
-                            <span>{step}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
-                  )}
-
-                </div>
-              );
-            })()}
-
-          </div>
-
-          {/* Primary Scripture & Photo Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-6 border-t border-[#E7E0D5] items-center">
-            
-            <div className="lg:col-span-7 space-y-4 text-left">
-              <div className="p-6 rounded-2xl bg-[#F5F0E6] border border-[#E2D7C8] space-y-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#14532D] font-sans block">
-                  📖 {activeContent.primaryVerse?.ref || 'Joel 2:32'}
-                </span>
-                <p className="text-xl sm:text-2xl font-serif font-semibold text-[#1C1917]">
-                  «{activeContent.primaryVerse?.text}»
+            {/* 3 Core Questions Selector — clean broadsheet columns, no numbers, no "Põhiküsimus" labels */}
+            <div className="border-t border-[#1F1D1A]/15 pt-8 sm:pt-10">
+              <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1 mb-6">
+                <h2 className="font-editorial text-2xl sm:text-[1.85rem] font-semibold text-[#1F1D1A]">
+                  {lang === 'en' ? 'Three core questions' : 'Kolm põhiküsimust'}
+                </h2>
+                <p className="text-[0.8125rem] text-[#5A5650] font-sans">
+                  {lang === 'en' ? 'Select a question to read the full answer below' : 'Vali küsimus vastuse lugemiseks'}
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {activeContent.coreVerses.slice(1).map((v, i) => (
-                  <div key={i} className="p-4 rounded-xl bg-white border border-[#E7E0D5] shadow-2xs space-y-1">
-                    <span className="font-bold text-[#14532D] text-xs font-sans">{v.ref}</span>
-                    <p className="text-xs font-serif italic text-stone-800 leading-relaxed">
-                      «{v.text}»
+              <div className="grid grid-cols-1 md:grid-cols-3 border-y border-[#E2DDD3] md:divide-x divide-y md:divide-y-0 divide-[#E2DDD3]">
+                {activeContent.centralQuestions.map((q) => {
+                  const isSelected = activeCentralQuestion === q.id;
+                  return (
+                    <button
+                      key={q.id}
+                      aria-pressed={isSelected}
+                      aria-controls="question-answer"
+                      onClick={() => setActiveCentralQuestion(q.id)}
+                      className={`group text-left py-7 sm:py-8 md:px-7 first:md:pl-0 last:md:pr-0 transition-colors cursor-pointer flex flex-col justify-between gap-6 relative ${
+                        isSelected
+                          ? 'text-[#1F1D1A]'
+                          : 'text-[#5A5650] hover:text-[#1F1D1A]'
+                      }`}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`hidden md:block absolute left-0 right-0 bottom-0 h-[2px] transition-opacity ${
+                          isSelected ? 'bg-[#16472A] opacity-100' : 'opacity-0'
+                        }`}
+                      />
+                      <span
+                        aria-hidden="true"
+                        className={`md:hidden inline-block w-8 h-[2px] ${
+                          isSelected ? 'bg-[#16472A]' : 'bg-transparent'
+                        }`}
+                      />
+                      <h3
+                        className={`font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.45] ${
+                          isSelected ? 'font-semibold text-[#16472A]' : 'font-normal text-[#35322D]'
+                        }`}
+                      >
+                        {q.question}
+                      </h3>
+                      <span
+                        className={`text-[0.8125rem] font-sans inline-flex items-center gap-1.5 transition-colors ${
+                          isSelected
+                            ? 'text-[#16472A] font-medium'
+                            : 'text-[#6A655E] group-hover:text-[#16472A]'
+                        }`}
+                      >
+                        <span>{isSelected ? (lang === 'en' ? 'Reading' : 'Loed praegu') : (lang === 'en' ? 'Read answer' : 'Loe vastust')}</span>
+                        <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Clean Full Answer Reader — no "Põhiküsimus 01." or "Vaimulik tõde & Piibellik vastus" */}
+              {currentQuestion && (
+                <article
+                  id="question-answer"
+                  className="py-12 sm:py-16 border-b border-[#E2DDD3]"
+                >
+                  <div className="max-w-[68ch] mx-auto space-y-8 text-left">
+                    <h3 className="font-editorial text-3xl sm:text-[2.35rem] font-semibold text-[#1F1D1A] leading-[1.18]">
+                      {currentQuestion.question}
+                    </h3>
+
+                    {renderAuthorParagraphs(currentQuestion.fullText)}
+
+                    {currentQuestion.id === 'jooga-tegelik-olemus' && (
+                      <div className="pt-2">
+                        <a
+                          href="https://www.facebook.com/share/v/1C2nsJErpn/"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-2 border-b border-[#16472A] pb-1 text-[0.9375rem] font-serif text-[#16472A] hover:opacity-75 transition-opacity"
+                        >
+                          <ExternalLink className="w-4 h-4 shrink-0" aria-hidden="true" />
+                          <span>
+                            {lang === 'en' ? 'Watch the video on Facebook' : 'Vaata videot Facebookis'}
+                          </span>
+                        </a>
+                      </div>
+                    )}
+
+                    {currentQuestion.practicalSteps && currentQuestion.practicalSteps.length > 0 && (
+                      <div className="pt-8 border-t border-[#E2DDD3] space-y-4">
+                        <h4 className="font-editorial text-xl sm:text-2xl font-semibold text-[#16472A]">
+                          {t.questions.practicalSteps}
+                        </h4>
+                        <ol className="space-y-3 font-serif text-[1rem] sm:text-[1.0625rem] leading-[1.68] text-[#2B2824]">
+                          {currentQuestion.practicalSteps.map((step, i) => (
+                            <li key={i} className="flex items-baseline gap-4">
+                              <span className="font-editorial text-lg font-semibold text-[#516B54] tabular-nums shrink-0">
+                                {i + 1}.
+                              </span>
+                              <span>{step}</span>
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    )}
+                  </div>
+                </article>
+              )}
+            </div>
+
+            {/* Scripture & Orange Bible Photo Spread */}
+            <div className="pt-12 sm:pt-16 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              <div className="lg:col-span-6 space-y-8 text-left">
+                {primaryVerse && (
+                  <div className="space-y-3">
+                    <p className="font-editorial text-3xl sm:text-[2.15rem] font-medium italic text-[#1F1D1A] leading-[1.28]">
+                      «{primaryVerse.text}»
+                    </p>
+                    <p className="text-[0.8125rem] font-sans text-[#5A5650]">
+                      {primaryVerse.ref}
+                    </p>
+                  </div>
+                )}
+
+                {secondaryVerses.length > 0 && (
+                  <div className="border-t border-[#E2DDD3] pt-7 grid grid-cols-1 sm:grid-cols-2 gap-7">
+                    {secondaryVerses.map((v, i) => (
+                      <div key={i} className="space-y-2">
+                        <p className="font-serif italic text-[0.9375rem] leading-[1.65] text-[#2B2824]">
+                          «{v.text}»
+                        </p>
+                        <p className="text-[0.75rem] font-sans text-[#5A5650]">
+                          {v.ref}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-6">
+                <PhotoFrame
+                  src={ORANGE_BIBLE_PHOTO}
+                  alt={
+                    lang === 'en'
+                      ? 'Orange cloth-bound Bible with golden cross on a woven mat'
+                      : 'Oranžide kaante ja kuldse ristiga Piibel laual'
+                  }
+                  caption={
+                    lang === 'en'
+                      ? '“And it shall come to pass that whoever calls on the name of the Lord shall be saved.” — Joel 2:32'
+                      : '«Ja sünnib, et igaüks, kes hüüab appi Issanda nime, pääseb.» — Joeli 3:5'
+                  }
+                  aspectClass="aspect-[4/3]"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* CLEAN HOME SECTION + James 3:18 blossom photo */}
+        <section id="puhas-kodu" className="bg-[#FFFFFF] border-b border-[#E2DDD3]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 space-y-14">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              <div className="lg:col-span-7 space-y-6 text-left">
+                <h2 className="font-editorial text-4xl sm:text-[2.75rem] font-semibold text-[#1F1D1A] leading-[1.12]">
+                  {activeContent.cleanlinessTitle}
+                </h2>
+                <p className="font-serif text-[1.0625rem] leading-[1.8] text-[#2B2824] max-w-[60ch]">
+                  {activeContent.cleanlinessDescription}
+                </p>
+
+                <blockquote className="py-5 border-y border-[#E2DDD3] space-y-2 max-w-[60ch]">
+                  <p className="font-serif italic text-[1.0625rem] leading-[1.72] text-[#16472A]">
+                    {lang === 'en'
+                      ? '“You shall burn the carved images of their gods with fire; you shall not covet the silver or gold that is on them, nor take it for yourselves, lest you be snared by it; for it is an abomination to the Lord your God. Nor shall you bring an abomination into your house, lest you be doomed to destruction like it.”'
+                      : '«Nende jumalakujud põletage tules; ära himusta hõbedat ja kulda nende pealt ja ära võta seda enesele, et sind sellega ei võrgutataks, sest see on jäledus Issandale, su Jumalale! Ära vii niisugust jäledust oma kotta, et sinagi ei saaks neetuks nagu see; sa pead seda ülimalt põlgama ja jälestama, sest see on neetud asi!»'}
+                  </p>
+                  <cite className="block not-italic text-[0.8125rem] font-sans text-[#5A5650]">
+                    {lang === 'en' ? 'Deuteronomy 7:25–26' : '5. Moosese 7:25–26'}
+                  </cite>
+                </blockquote>
+              </div>
+
+              <div className="lg:col-span-5">
+                <PhotoFrame
+                  src={JAMES_MAGNET_PHOTO}
+                  alt={
+                    lang === 'en'
+                      ? 'Card with blossoms and Estonian Bible verse James 3:18'
+                      : 'Piiblisalmiga kaart: Rahutegijaile külvatakse rahus õiguse vilja. Jk 3:18'
+                  }
+                  caption={
+                    lang === 'en'
+                      ? '“Now the fruit of righteousness is sown in peace by those who make peace.” — James 3:18'
+                      : '«Rahutegijaile külvatakse rahus õiguse vilja.» — Jk 3:18'
+                  }
+                  aspectClass="aspect-[4/3]"
+                />
+              </div>
+            </div>
+
+            {/* 4 Practical Steps on hairline grid */}
+            <div className="border-t border-[#E2DDD3] pt-10">
+              <h3 className="font-editorial text-2xl sm:text-[1.8rem] font-semibold text-[#1F1D1A] mb-8">
+                {lang === 'en' ? 'Practical steps' : 'Praktilised sammud'}
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-10">
+                {activeContent.cleanlinessSteps.map((step, idx) => (
+                  <div key={idx} className="space-y-2.5 text-left border-t border-[#16472A]/25 pt-5">
+                    <span className="font-editorial text-2xl font-medium text-[#516B54] tabular-nums block">
+                      {idx + 1}.
+                    </span>
+                    <h4 className="font-serif text-[1.0625rem] font-semibold text-[#1F1D1A] leading-snug">
+                      {step.title}
+                    </h4>
+                    <p className="font-serif text-[0.9375rem] leading-[1.68] text-[#45413B]">
+                      {step.desc}
                     </p>
                   </div>
                 ))}
               </div>
             </div>
+          </div>
+        </section>
 
-            <div className="lg:col-span-5">
-              <div className="rounded-2xl overflow-hidden border border-[#E2D7C8] shadow-sm bg-white p-2">
-                <img
-                  src={heroPublisherImage}
-                  alt="Holy Bible on warm wooden desk"
-                  className="w-full h-auto object-cover rounded-xl"
-                  referrerPolicy="no-referrer"
-                />
+        {/* TESTIMONIALS */}
+        <section id="tunnistused" className="bg-[#FBF9F5] border-b border-[#E2DDD3]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 space-y-12">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#1F1D1A]/15 pb-7">
+              <div className="space-y-2 max-w-2xl">
+                <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-semibold text-[#1F1D1A] leading-[1.1]">
+                  {t.testimonials.title}
+                </h2>
+                <p className="font-serif text-[1.0625rem] text-[#45413B]">
+                  {t.testimonials.subtitle}
+                </p>
               </div>
             </div>
 
-          </div>
-
-        </div>
-      </section>
-
-      {/* Clean Home Section */}
-      <section id="puhas-kodu" className="py-16 sm:py-20 bg-[#FAF7F2] border-b border-[#E7E0D5] paper-grain">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-10">
-          
-          <div className="text-center space-y-4 max-w-3xl mx-auto">
-            <span className="text-xs uppercase tracking-widest font-bold text-[#9A3412] font-sans">
-              {activeContent.cleanlinessSubtitle}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1C1917]">
-              {activeContent.cleanlinessTitle}
-            </h2>
-            <p className="text-sm sm:text-base font-serif text-stone-700 leading-relaxed">
-              {activeContent.cleanlinessDescription}
-            </p>
-
-            {/* 5 Mos 7:25-26 Scripture Quote */}
-            <div className="p-6 sm:p-8 rounded-3xl bg-[#F5F0E6] border border-[#E2D7C8] border-l-4 border-l-[#14532D] text-[#14532D] text-left max-w-2xl mx-auto shadow-2xs space-y-3">
-              <p className="text-base sm:text-lg font-serif font-semibold italic leading-relaxed text-[#14532D]">
-                «Nende jumalakujud põletage tules; ära himusta hõbedat ja kulda nende pealt ja ära võta seda enesele, et sind sellega ei võrgutataks, sest see on jäledus Issandale, su Jumalale! 26 Ära vii niisugust jäledust oma kotta, et sinagi ei saaks neetuks nagu see; sa pead seda ülimalt põlgama ja jälestama, sest see on neetud asi!»
-              </p>
-              <span className="text-xs font-bold uppercase tracking-wider text-[#14532D] font-sans block text-right">
-                📖 {lang === 'en' ? 'Deuteronomy 7:25-26' : '5 Mos 7:25-26'}
-              </span>
-            </div>
-          </div>
-
-          {/* Practical steps title */}
-          <div className="text-center pt-4">
-            <span className="text-xs uppercase tracking-widest font-extrabold text-[#9A3412] font-sans block mb-1">
-              {lang === 'en' ? 'What to do?' : 'Mida teha?'}
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917]">
-              {lang === 'en' ? 'Practical Steps' : 'Praktilised sammud:'}
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-            {activeContent.cleanlinessSteps.map((step, idx) => (
-              <div key={idx} className="p-6 rounded-2xl bg-white border border-[#E7E0D5] hover:border-[#14532D]/30 shadow-2xs hover:shadow-xs transition-all duration-200 space-y-3 flex flex-col justify-between text-left">
-                <div className="space-y-2">
-                  <span className="font-mono text-xs font-bold text-[#9A3412] uppercase tracking-wider block">
-                    {lang === 'en' ? `Step 0${idx + 1}` : `Samm 0${idx + 1}`}
-                  </span>
-                  <h3 className="text-lg font-serif font-bold text-[#1C1917] leading-snug">{step.title}</h3>
-                  <p className="text-sm font-serif text-stone-600 leading-relaxed">{step.desc}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-
-        </div>
-      </section>
-
-      {/* Testimonials */}
-      <section id="tunnistused" className="py-16 sm:py-24 bg-white border-b border-[#E7E0D5]">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 space-y-12">
-          
-          <div className="text-center space-y-3 max-w-3xl mx-auto">
-            <span className="text-xs uppercase tracking-widest font-bold text-[#14532D] font-sans">
-              {t.testimonials.badge}
-            </span>
-            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-serif font-bold text-[#1C1917]">
-              {t.testimonials.title}
-            </h2>
-            <p className="text-base sm:text-lg font-serif text-stone-600">
-              {t.testimonials.subtitle}
-            </p>
-          </div>
-
-          {/* Wide, full-width article view */}
-          <div className="max-w-4xl lg:max-w-5xl mx-auto space-y-8">
             {activeContent.testimonials.map((test) => (
-              <div 
-                key={test.id} 
-                className="p-8 sm:p-12 lg:p-14 rounded-3xl bg-[#FAF7F2] border border-[#E2D7C8] shadow-sm space-y-8 text-left transition-all duration-300"
-              >
-                {/* Header: Author portrait, Name, Type, Date, Facebook link */}
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6 pb-6 border-b border-[#E2D7C8]">
-                  <div className="flex items-center gap-4 sm:gap-5">
-                    {test.image && (
-                      <img 
-                        src={test.image} 
-                        alt={test.person} 
-                        className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover border-2 border-[#14532D]/30 shadow-md shrink-0" 
+              <article key={test.id} className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start text-left">
+                {/* Author column */}
+                <div className="lg:col-span-4 space-y-5 lg:sticky lg:top-24">
+                  {test.image && (
+                    <div className="w-full max-w-[280px] aspect-[4/5] overflow-hidden bg-[#ECE7DE] border border-[#E2DDD3]">
+                      <img
+                        src={test.image}
+                        alt={test.person}
+                        referrerPolicy="no-referrer"
+                        className="w-full h-full object-cover object-top"
                       />
-                    )}
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="px-3 py-1 rounded-full bg-[#14532D]/10 text-[#14532D] font-sans font-bold text-xs uppercase tracking-wider">
-                          {test.type === 'vabanemine' ? (lang === 'en' ? 'Deliverance' : 'Vabanemislugu') : (lang === 'en' ? 'Healing' : 'Tervenemine')}
-                        </span>
-                        {test.date && (
-                          <span className="text-xs font-mono text-stone-500">{test.date}</span>
-                        )}
-                      </div>
-                      <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917]">
-                        {test.person}
-                      </h3>
-                      <p className="text-xs sm:text-sm font-serif text-stone-600">
-                        {lang === 'en' ? 'Deliverance from five years of severe spiritual bondage' : 'Vabanemine viis aastat kestnud karmist vaimsest sidumisest'}
-                      </p>
                     </div>
+                  )}
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center gap-2 text-[0.8125rem] text-[#5A5650] font-sans">
+                      <span>
+                        {test.type === 'vabanemine'
+                          ? lang === 'en' ? 'Deliverance' : 'Vabanemislugu'
+                          : lang === 'en' ? 'Healing' : 'Tervenemine'}
+                      </span>
+                      {test.date && (
+                        <>
+                          <span aria-hidden="true">·</span>
+                          <span className="tabular-nums">{test.date}</span>
+                        </>
+                      )}
+                    </div>
+                    <h3 className="font-editorial text-3xl font-semibold text-[#1F1D1A]">
+                      {test.person}
+                    </h3>
                   </div>
 
                   {test.facebookUrl && (
@@ -1132,616 +1234,440 @@ export default function App() {
                       href={test.facebookUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E2D7C8] text-[#14532D] hover:bg-[#14532D] hover:text-white font-sans font-bold text-xs shadow-2xs transition-all cursor-pointer self-start sm:self-auto"
+                      className="inline-flex items-center gap-2 border-b border-[#16472A] pb-1 text-[0.875rem] font-sans text-[#16472A] hover:opacity-75 transition-opacity"
                     >
-                      <ExternalLink className="w-4 h-4" />
-                      <span>{test.facebookPageTitle || (lang === 'en' ? 'Facebook Page' : 'Facebooki leht')}</span>
+                      <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                      <span>{test.facebookPageTitle || 'Facebook'}</span>
                     </a>
                   )}
                 </div>
 
-                {/* Main Heading & Summary */}
-                <div className="space-y-4">
-                  <h3 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1C1917] leading-snug">
+                {/* Reading column */}
+                <div className="lg:col-span-8 space-y-7">
+                  <h3 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#1F1D1A] leading-[1.18]">
                     {test.title}
                   </h3>
-                  
+
                   {test.summary && (
-                    <p className="text-lg sm:text-xl font-serif text-[#14532D] font-medium leading-relaxed italic bg-white/70 p-6 rounded-2xl border border-[#E2D7C8]">
+                    <blockquote className="py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.225rem] leading-[1.7] text-[#16472A]">
                       «{test.summary}»
-                    </p>
+                    </blockquote>
                   )}
-                </div>
 
-                {/* Story content with expand/collapse and large font */}
-                <div className="relative">
-                  {renderTestimonyParagraphs(test.fullStory || '', isTestimonyExpanded)}
-
-                  {/* Gradient overlay when collapsed */}
-                  {!isTestimonyExpanded && (
-                    <div className="absolute bottom-0 left-0 right-0 h-36 bg-gradient-to-t from-[#FAF7F2] via-[#FAF7F2]/90 to-transparent pointer-events-none" />
-                  )}
-                </div>
-
-                {/* Expand / Collapse Toggle Button */}
-                <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-                  <button
-                    onClick={() => {
-                      if (isTestimonyExpanded) {
-                        setIsTestimonyExpanded(false);
-                        const el = document.getElementById('tunnistused');
-                        if (el) el.scrollIntoView({ behavior: 'smooth' });
-                      } else {
-                        setIsTestimonyExpanded(true);
-                      }
-                    }}
-                    className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-serif font-bold text-base sm:text-lg transition-all duration-200 cursor-pointer shadow-md hover:shadow-lg flex items-center justify-center gap-3 active:scale-[0.99]"
-                  >
-                    {isTestimonyExpanded ? (
-                      <>
-                        <ChevronUp className="w-5 h-5 text-amber-300" />
-                        <span>{lang === 'en' ? 'Close story' : 'Sulge tunnistus'}</span>
-                      </>
-                    ) : (
-                      <>
-                        <ChevronDown className="w-5 h-5 text-amber-300" />
-                        <span>{lang === 'en' ? 'Read full testimony (open in full)' : 'Loe kogu tunnistust (avaneb täismahus)'}</span>
-                      </>
+                  <div className="relative">
+                    {renderTestimonyParagraphs(test.fullStory || '', isTestimonyExpanded)}
+                    {!isTestimonyExpanded && (
+                      <div className="absolute bottom-0 left-0 right-0 h-28 bg-gradient-to-t from-[#FBF9F5] via-[#FBF9F5]/90 to-transparent pointer-events-none" />
                     )}
-                  </button>
-                </div>
+                  </div>
 
-              </div>
+                  <div className="pt-2">
+                    <button
+                      onClick={() => {
+                        if (isTestimonyExpanded) {
+                          setIsTestimonyExpanded(false);
+                          const el = document.getElementById('tunnistused');
+                          if (el) el.scrollIntoView({ behavior: 'smooth' });
+                        } else {
+                          setIsTestimonyExpanded(true);
+                          analytics.trackTestimonyExpand(test.person);
+                        }
+                      }}
+                      className="px-6 py-3 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] font-sans text-sm font-medium transition-colors cursor-pointer inline-flex items-center gap-2.5"
+                    >
+                      {isTestimonyExpanded ? (
+                        <>
+                          <ChevronUp className="w-4 h-4" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Close testimony' : 'Sulge tunnistus'}</span>
+                        </>
+                      ) : (
+                        <>
+                          <ChevronDown className="w-4 h-4" aria-hidden="true" />
+                          <span>{lang === 'en' ? 'Read full testimony' : 'Loe kogu tunnistust'}</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              </article>
             ))}
-          </div>
 
-          {/* Share Testimony Callout */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-[#F5F0E6] border border-[#E2D7C8] text-center max-w-3xl mx-auto space-y-4 shadow-2xs">
-            <h4 className="text-2xl font-serif font-bold text-[#1C1917]">
-              {lang === 'en' ? 'Do you have a testimony of God\'s grace?' : 'Kas sul on oma lugu elava Jumala tööst?'}
-            </h4>
-            <p className="text-base font-serif text-stone-700 leading-relaxed max-w-xl mx-auto">
-              {lang === 'en'
-                ? 'Share how God has touched your life to encourage others and bear witness to the truth.'
-                : 'Kirjuta kirjastusele ja jaga oma tunnistust teiste inimeste julgustuseks ning tõe tunnistuseks.'}
-            </p>
-            <button
-              onClick={() => scrollTo('kontakt')}
-              className="px-8 py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-semibold text-sm transition-colors cursor-pointer shadow-sm"
-            >
-              {lang === 'en' ? 'Send your testimony' : 'Saada oma tunnistus'}
-            </button>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Books & Publisher Section */}
-      <section id="kirjastus" className="py-16 sm:py-20 bg-[#FAF7F2] border-b border-[#E7E0D5]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          
-          {/* Publisher Story */}
-          <div className="p-8 sm:p-10 rounded-3xl bg-white border border-[#E7E0D5] shadow-xs space-y-4 max-w-4xl mx-auto text-left">
-            <span className="text-xs font-bold text-[#14532D] uppercase tracking-widest font-sans">
-              {lang === 'en' ? 'Publishing House Mission' : 'Kirjastuse Saagu Valgus Missioon'}
-            </span>
-            <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917]">
-              {activeContent.publisherStoryTitle}
-            </h3>
-            <p className="text-base sm:text-lg font-serif text-stone-700 leading-relaxed">
-              {activeContent.publisherStoryText}
-            </p>
-          </div>
-
-          {/* Dynamic Books Layout based on user selection */}
-          {(() => {
-            const displayedBooks = (activeContent.books || [])
-              .filter((b) => b.showOnHomepage !== false && b.isVisible !== false)
-              .slice(0, activeContent.maxHomepageBooks && activeContent.maxHomepageBooks > 0 ? activeContent.maxHomepageBooks : undefined);
-
-            if (displayedBooks.length === 0) {
-              return null;
-            }
-
-            return (
-              <div className="space-y-8">
-                <div className="text-center space-y-2">
-                  <h3 className="text-3xl sm:text-4xl font-serif font-bold text-[#1C1917]">
-                    {lang === 'en' ? 'Publications & Books' : 'Kirjastuse Raamatud'}
-                  </h3>
-                  <p className="text-sm font-serif text-stone-600">
-                    {lang === 'en' ? 'Christian literature and works' : 'Vaimulik kirjandus ja teosed'}
-                  </p>
-                </div>
-
-                {/* 1 Book Layout: Spotlight presentation */}
-                {displayedBooks.length === 1 ? (
-                  <div className="max-w-3xl mx-auto">
-                    {(() => {
-                      const book = displayedBooks[0];
-                      const coverImg = getBookCoverImage(book);
-                      return (
-                        <div className="bg-white rounded-3xl border border-[#E7E0D5] p-6 sm:p-8 shadow-xs flex flex-col md:flex-row items-center gap-8 text-left">
-                          <div className="w-full md:w-5/12 aspect-[3/4] max-w-xs rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#E2D7C8] shadow-sm shrink-0">
-                            <img
-                              src={coverImg}
-                              alt={book.title}
-                              className="w-full h-full object-cover"
-                              referrerPolicy="no-referrer"
-                            />
-                          </div>
-                          <div className="w-full md:w-7/12 space-y-4 flex flex-col justify-between">
-                            <div className="space-y-2">
-                              <div className="flex items-center gap-2">
-                                <span className="text-xs font-bold text-[#14532D] uppercase tracking-wider bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200 font-sans">
-                                  {book.category}
-                                </span>
-                                {book.isPreOrder && (
-                                  <span className="text-xs font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200 font-sans">
-                                    {book.preOrderNote || (lang === 'en' ? 'In preparation' : 'Valmimisel')}
-                                  </span>
-                                )}
-                              </div>
-                              <h4 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917]">
-                                «{book.title}»
-                              </h4>
-                              <p className="text-xs text-stone-500 font-sans">{book.author}</p>
-                              <p className="text-base font-serif text-stone-700 leading-relaxed pt-2">
-                                {book.description}
-                              </p>
-                              {book.highlights && book.highlights.length > 0 && (
-                                <div className="space-y-1.5 text-xs text-stone-600 font-serif pt-3 border-t border-stone-100">
-                                  {book.highlights.map((h, i) => (
-                                    <div key={i} className="flex items-start gap-2">
-                                      <span className="text-[#14532D] font-bold">•</span>
-                                      <span>{h}</span>
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                            <div className="pt-3">
-                              <button
-                                onClick={() => setIsPublicationsOpen(true)}
-                                className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-semibold text-sm transition-colors cursor-pointer shadow-2xs flex items-center justify-center gap-2"
-                              >
-                                <FileText className="w-4 h-4 text-amber-300" />
-                                <span>{lang === 'en' ? 'View Literature (PDF)' : 'Loe trükist (PDF)'}</span>
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                ) : (
-                  /* 2, 3, or 4+ Books Layout: Responsive balanced Grid */
-                  <div className={`grid gap-8 ${
-                    displayedBooks.length === 2 
-                      ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto' 
-                      : displayedBooks.length === 3 
-                        ? 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 max-w-6xl mx-auto' 
-                        : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 max-w-7xl mx-auto'
-                  }`}>
-                    {displayedBooks.map((book) => {
-                      const coverImg = getBookCoverImage(book);
-                      return (
-                        <div key={book.id} className="bg-white rounded-3xl border border-[#E7E0D5] p-6 shadow-xs flex flex-col justify-between space-y-6 text-left">
-                          
-                          <div className="space-y-4">
-                            <div className="aspect-[3/4] rounded-2xl overflow-hidden bg-[#FAF7F2] border border-[#E2D7C8] shadow-sm relative">
-                              <img
-                                src={coverImg}
-                                alt={book.title}
-                                className="w-full h-full object-cover"
-                                referrerPolicy="no-referrer"
-                              />
-                            </div>
-
-                            <div className="space-y-1 text-left">
-                              <div className="flex items-center justify-between">
-                                <span className="text-xs text-stone-500 font-sans block">{book.category}</span>
-                                {book.isPreOrder && (
-                                  <span className="text-[10px] font-bold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-sans">
-                                    {book.preOrderNote || (lang === 'en' ? 'In prep' : 'Valmimisel')}
-                                  </span>
-                                )}
-                              </div>
-                              <h4 className="text-xl font-serif font-bold text-[#1C1917]">«{book.title}»</h4>
-                              <p className="text-xs text-stone-500 font-sans">{book.author}</p>
-                            </div>
-
-                            <p className="text-sm font-serif text-stone-700 leading-relaxed text-left">
-                              {book.description}
-                            </p>
-
-                            {book.highlights && book.highlights.length > 0 && (
-                              <div className="space-y-1 text-xs text-stone-600 font-serif text-left pt-2 border-t border-stone-100">
-                                {book.highlights.map((h, i) => (
-                                  <div key={i} className="flex items-start gap-2">
-                                    <span className="text-[#14532D] font-bold">•</span>
-                                    <span>{h}</span>
-                                  </div>
-                                ))}
-                              </div>
-                            )}
-                          </div>
-
-                          <button
-                            onClick={() => setIsPublicationsOpen(true)}
-                            className="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-semibold text-sm transition-colors cursor-pointer shadow-2xs flex items-center justify-center gap-2"
-                          >
-                            <FileText className="w-4 h-4 text-amber-300" />
-                            <span>{lang === 'en' ? 'View Literature (PDF)' : 'Loe trükist (PDF)'}</span>
-                          </button>
-
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
+            {/* Share your testimony invitation — exact wording: "Kirjuta meile" */}
+            <div className="border-t border-[#E2DDD3] pt-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+              <div className="space-y-1.5 max-w-2xl text-left">
+                <h4 className="font-editorial text-2xl sm:text-[1.9rem] font-semibold text-[#1F1D1A]">
+                  {lang === 'en'
+                    ? 'Do you have a story of the living God\'s work?'
+                    : 'Kas sul on oma lugu elava Jumala tööst?'}
+                </h4>
+                <p className="font-serif text-[1rem] text-[#45413B] leading-relaxed">
+                  {lang === 'en'
+                    ? 'Write to us and share your testimony to encourage others and bear witness to the truth.'
+                    : 'Kirjuta meile ja jaga oma tunnistust teiste inimeste julgustuseks ning tõe tunnistuseks.'}
+                </p>
               </div>
-            );
-          })()}
+              <button
+                onClick={() => scrollTo('kontakt')}
+                className="px-6 py-3 border border-[#16472A] text-[#16472A] hover:bg-[#16472A] hover:text-[#FBF9F5] font-sans text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              >
+                {lang === 'en' ? 'Send your testimony' : 'Saada oma tunnistus'}
+              </button>
+            </div>
+          </div>
+        </section>
 
-          {/* PDF Viewer Banner */}
-          <div className="p-8 rounded-3xl bg-white border border-[#E7E0D5] shadow-xs flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="space-y-1 text-left">
-              <span className="text-xs font-bold text-[#14532D] uppercase tracking-widest font-sans">
-                {t.publicationsBanner.badge}
-              </span>
-              <h4 className="text-2xl font-serif font-bold text-[#1C1917]">
+        {/* WARNING TRACT SECTION — prominent, calm PDF download feature */}
+        <section id="trukis" className="bg-[#F3EFE8] border-b border-[#E2DDD3]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 flex flex-col md:flex-row md:items-center justify-between gap-8">
+            <div className="space-y-2.5 max-w-2xl text-left">
+              <p className="text-[0.8125rem] font-sans text-[#5A5650]">
+                {t.publicationsBanner.sub}
+              </p>
+              <h2 className="font-editorial text-4xl sm:text-[2.6rem] font-semibold text-[#1F1D1A] leading-[1.12]">
                 {t.publicationsBanner.title}
-              </h4>
-              <p className="text-sm font-serif text-stone-600 max-w-xl">
+              </h2>
+              <p className="font-serif text-[1.0625rem] leading-[1.75] text-[#35322D]">
                 {t.publicationsBanner.desc}
               </p>
             </div>
 
             <button
               onClick={() => setIsPublicationsOpen(true)}
-              className="px-6 py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-semibold text-sm transition-colors cursor-pointer whitespace-nowrap shrink-0 flex items-center gap-2"
+              className="px-7 py-3.5 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] font-sans text-sm font-medium transition-colors cursor-pointer whitespace-nowrap shrink-0 inline-flex items-center justify-center gap-2.5"
             >
-              <FileText className="w-4 h-4 text-amber-300" />
+              <FileText className="w-4 h-4 shrink-0" aria-hidden="true" />
               <span>{t.publicationsBanner.openBtn}</span>
             </button>
           </div>
+        </section>
 
-        </div>
-      </section>
+        {/* SALVATION PRAYER & LORD'S PRAYER + Matthew 6:34 card photo */}
+        <section id="paastepalve" className="bg-[#FFFFFF] border-b border-[#E2DDD3]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 space-y-16">
+            {/* Salvation Prayer */}
+            <div className="max-w-[68ch] mx-auto space-y-7 text-left">
+              <div className="space-y-2">
+                <h2 className="font-editorial text-4xl sm:text-[2.85rem] font-semibold text-[#1F1D1A] leading-[1.1]">
+                  {activeContent.salvationPrayerTitle}
+                </h2>
+                <p className="font-serif italic text-[1.0625rem] text-[#5A5650]">
+                  {activeContent.salvationPrayerIntro}
+                </p>
+              </div>
 
-      {/* Support Section */}
-      <section id="toetus" className="py-16 sm:py-20 bg-[#F5F0E6] border-b border-[#E2D7C8]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 space-y-6 text-center">
-          
-          <h2 className="text-2xl sm:text-3xl font-serif font-bold text-[#1C1917] leading-snug">
-            {lang === 'en' 
-              ? 'If this website has been a blessing to You, You may support its work here:'
-              : 'Kui see lehekülg on olnud Sulle õnnistuseks, saad selle toimimist toetada nii:'}
-          </h2>
+              <div className="py-7 border-y border-[#E2DDD3] font-serif text-[1.0625rem] sm:text-[1.125rem] leading-[1.85] text-[#1F1D1A] whitespace-pre-line">
+                {activeContent.salvationPrayerText}
+              </div>
 
-          <div className="bg-white p-6 sm:p-8 rounded-3xl border border-[#E7E0D5] shadow-xs space-y-5 text-left max-w-xl mx-auto">
-            
-            {/* Bank details */}
-            <div className="space-y-3 font-sans text-xs sm:text-sm">
-              <div className="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E7E0D5] space-y-0.5">
-                <span className="text-stone-500 block text-[11px] uppercase tracking-wider font-bold">
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  onClick={toggleSpeech}
+                  className="px-5 py-2.5 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] text-sm font-sans font-medium inline-flex items-center gap-2 cursor-pointer transition-colors"
+                >
+                  {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  <span>
+                    {isSpeaking
+                      ? lang === 'en' ? 'Stop audio' : 'Peata heli'
+                      : lang === 'en' ? 'Listen to prayer' : 'Kuula palvet'}
+                  </span>
+                </button>
+
+                <button
+                  onClick={handleCopyPrayer}
+                  className="px-5 py-2.5 border border-[#D4CEC2] hover:border-[#16472A] text-[#1F1D1A] hover:text-[#16472A] text-sm font-sans font-medium inline-flex items-center gap-2 cursor-pointer transition-colors"
+                >
+                  {copiedPrayer ? <Check className="w-4 h-4 text-[#16472A]" /> : <Copy className="w-4 h-4" />}
+                  <span>{copiedPrayer ? t.salvation.copied : t.salvation.copyPrayer}</span>
+                </button>
+              </div>
+
+              <div className="pt-8 border-t border-[#E2DDD3] space-y-5">
+                <h3 className="font-editorial text-2xl font-semibold text-[#1F1D1A]">
+                  {t.salvation.nextStepsTitle}
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+                  {activeContent.salvationPrayerNextSteps.map((s, idx) => (
+                    <div key={idx} className="space-y-1.5">
+                      <span className="font-sans text-[0.875rem] font-semibold text-[#16472A] block">
+                        {s.title}
+                      </span>
+                      <p className="font-serif text-[0.9375rem] leading-[1.65] text-[#45413B]">
+                        {s.desc}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Lord's Prayer paired with Matthew 6:34 poppy card photo */}
+            <div className="border-t border-[#E2DDD3] pt-14 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+              <div className="lg:col-span-7 space-y-6 text-left">
+                <div className="flex items-start justify-between gap-4">
+                  <div className="space-y-1">
+                    <h3 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#1F1D1A]">
+                      {activeContent.lordPrayer.title}
+                    </h3>
+                    <p className="text-[0.8125rem] font-sans text-[#5A5650]">
+                      {t.lordPrayer.badge} · {activeContent.lordPrayer.ref}
+                    </p>
+                  </div>
+                  <button
+                    onClick={toggleSpeechLordPrayer}
+                    className="p-2.5 border border-[#D4CEC2] text-[#16472A] hover:border-[#16472A] transition-colors cursor-pointer shrink-0"
+                    aria-label={isSpeakingLordPrayer ? 'Peata heli' : 'Kuula Meie Isa palvet'}
+                  >
+                    {isSpeakingLordPrayer ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
+                  </button>
+                </div>
+
+                <blockquote className="py-5 border-y border-[#E2DDD3] font-serif italic text-[1.125rem] sm:text-[1.25rem] leading-[1.82] text-[#1F1D1A] whitespace-pre-line">
+                  {activeContent.lordPrayer.text}
+                </blockquote>
+
+                <button
+                  onClick={handleCopyLordPrayer}
+                  className="text-sm font-sans font-medium text-[#16472A] border-b border-[#16472A] pb-0.5 hover:opacity-75 transition-opacity cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  {copiedLordPrayer ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                  <span>{copiedLordPrayer ? t.salvation.copied : lang === 'en' ? 'Copy prayer' : 'Kopeeri palve'}</span>
+                </button>
+              </div>
+
+              <div className="lg:col-span-5">
+                <PhotoFrame
+                  src={MATTHEW_CARD_PHOTO}
+                  alt={
+                    lang === 'en'
+                      ? 'Poppy card with Estonian Bible verse Matthew 6:34'
+                      : 'Moonidega kaart piiblisalmiga: Ärge siis olge mures homse pärast, sest küll homne päev muretseb enese eest. Matteuse 6:34'
+                  }
+                  caption={
+                    lang === 'en'
+                      ? '“Therefore do not worry about tomorrow, for tomorrow will worry about its own things.” — Matthew 6:34'
+                      : '«Ärge siis olge mures homse pärast, sest küll homne päev muretseb enese eest.» — Matteuse 6:34'
+                  }
+                  aspectClass="aspect-[4/3]"
+                />
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SUPPORT SECTION — clean institutional ledger */}
+        <section id="toetus" className="bg-[#F3EFE8] border-b border-[#E2DDD3]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+            <div className="lg:col-span-5 space-y-3 text-left">
+              <h2 className="font-editorial text-3xl sm:text-[2.25rem] font-semibold text-[#1F1D1A] leading-[1.18]">
+                {lang === 'en'
+                  ? 'If this website has been a blessing to You, You may support its work here:'
+                  : 'Kui see lehekülg on olnud Sulle õnnistuseks, saad selle toimimist toetada nii:'}
+              </h2>
+            </div>
+
+            <div className="lg:col-span-7 border-t border-[#1F1D1A]/20 divide-y divide-[#D6CFC2] text-left">
+              <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <span className="text-[0.8125rem] font-sans text-[#5A5650]">
                   {lang === 'en' ? 'Recipient' : 'Saaja'}
                 </span>
-                <span className="font-serif font-bold text-stone-900 text-lg sm:text-xl block">
+                <span className="font-serif text-lg font-medium text-[#1F1D1A]">
                   {activeContent.support.recipientName || 'Kairi Oja'}
                 </span>
               </div>
 
-              <div className="p-4 bg-[#FAF7F2] rounded-2xl border border-[#E7E0D5] flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <span className="text-stone-500 block text-[11px] uppercase tracking-wider font-bold">
-                    {lang === 'en' ? 'Bank Account (IBAN)' : 'Pangakonto (IBAN)'} • {activeContent.support.bankName || 'LHV Pank'}
+              <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[0.8125rem] font-sans text-[#5A5650] block">
+                    {lang === 'en' ? 'Bank account (IBAN)' : 'Pangakonto (IBAN)'} · {activeContent.support.bankName || 'LHV Pank'}
                   </span>
-                  <span className="font-mono font-bold text-[#14532D] text-base sm:text-lg block tracking-wide truncate">
+                  <span className="font-serif text-lg sm:text-xl text-[#16472A] tabular-nums tracking-wide">
                     {activeContent.support.iban || 'EE537700771000431636'}
                   </span>
                 </div>
                 <button
                   onClick={handleCopyIban}
-                  className="px-4 py-2 rounded-xl bg-white border border-stone-300 text-stone-800 hover:bg-[#14532D] hover:text-white font-bold text-xs cursor-pointer transition-colors shrink-0 shadow-2xs"
+                  className="px-4 py-2 border border-[#16472A] text-[#16472A] hover:bg-[#16472A] hover:text-[#FBF9F5] text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center whitespace-nowrap"
                 >
-                  {copiedIban ? (lang === 'en' ? 'Copied!' : 'Kopeeritud!') : (lang === 'en' ? 'Copy' : 'Kopeeri')}
+                  {copiedIban ? (lang === 'en' ? 'Copied' : 'Kopeeritud') : (lang === 'en' ? 'Copy IBAN' : 'Kopeeri')}
                 </button>
               </div>
-            </div>
 
-            {/* PayPal donation block */}
-            <div className="p-5 bg-[#FAF7F2] rounded-2xl border border-[#E2D7C8] space-y-2 font-sans">
-              <span className="text-stone-700 block text-xs sm:text-sm font-semibold">
-                {activeContent.support.paypalNote || (lang === 'en' ? 'or by making a donation to the PayPal account:' : 'või tehes annetuse PayPal kontole:')}
-              </span>
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <span className="font-mono font-bold text-[#14532D] text-sm sm:text-base truncate">
-                  {activeContent.support.paypalEmail || 'kairioja777@proton.me'}
-                </span>
+              <div className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <span className="text-[0.8125rem] font-sans text-[#5A5650] block">
+                    {activeContent.support.paypalNote || (lang === 'en' ? 'or via PayPal:' : 'või tehes annetuse PayPal kontole:')}
+                  </span>
+                  <span className="font-serif text-lg text-[#16472A]">
+                    {activeContent.support.paypalEmail || 'kairioja777@proton.me'}
+                  </span>
+                </div>
                 <button
                   onClick={handleCopyPaypal}
-                  className="px-4 py-2 rounded-xl bg-white border border-[#E2D7C8] text-[#14532D] hover:bg-[#14532D] hover:text-white font-bold text-xs cursor-pointer shrink-0 transition-colors shadow-2xs"
+                  className="px-4 py-2 border border-[#16472A] text-[#16472A] hover:bg-[#16472A] hover:text-[#FBF9F5] text-xs font-sans font-medium transition-colors cursor-pointer self-start sm:self-center whitespace-nowrap"
                 >
-                  {copiedPaypal ? (lang === 'en' ? 'Copied!' : 'Kopeeritud!') : (lang === 'en' ? 'Copy' : 'Kopeeri')}
+                  {copiedPaypal ? (lang === 'en' ? 'Copied' : 'Kopeeritud') : (lang === 'en' ? 'Copy email' : 'Kopeeri')}
                 </button>
               </div>
             </div>
-
-            {/* Book sales note */}
-            <div className="pt-1 text-center text-xs text-stone-500 font-serif">
-              ℹ️ {activeContent.support.bookSalesNote || (lang === 'en' ? 'Book sales and publications distribution are invoiced through Saagu Valgus OÜ.' : 'Raamatute müük ja trükiste tellimine toimub Saagu Valgus OÜ kaudu.')}
-            </div>
-
           </div>
+        </section>
 
-        </div>
-      </section>
-
-      {/* Salvation & Lord's Prayer Section */}
-      <section id="paastepalve" className="py-16 sm:py-20 bg-white border-b border-[#E7E0D5]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-12">
-          
-          {/* Salvation Prayer */}
-          <div className="bg-[#FAF7F2] p-8 sm:p-12 rounded-3xl border border-[#E2D7C8] shadow-xs space-y-6">
-            <div className="text-center space-y-2">
-              <span className="text-xs uppercase tracking-widest font-bold text-[#14532D] font-sans">
-                {activeContent.salvationPrayerSubtitle}
-              </span>
-              <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1C1917]">
-                {activeContent.salvationPrayerTitle}
-              </h2>
-              <p className="text-sm font-serif text-stone-600 italic">
-                {activeContent.salvationPrayerIntro}
-              </p>
-            </div>
-
-            <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#E7E0D5] font-serif text-base sm:text-lg leading-relaxed text-[#1C1917] whitespace-pre-line text-left">
-              {activeContent.salvationPrayerText}
-            </div>
-
-            <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-              <button
-                onClick={toggleSpeech}
-                className="px-5 py-2.5 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white text-xs sm:text-sm font-semibold flex items-center gap-2 cursor-pointer shadow-2xs"
-              >
-                {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4" />}
-                <span>{isSpeaking ? (lang === 'en' ? 'Stop audio' : 'Peata heli') : (lang === 'en' ? 'Listen to prayer' : 'Kuula palvet')}</span>
-              </button>
-
-              <button
-                onClick={handleCopyPrayer}
-                className="px-5 py-2.5 rounded-xl bg-white hover:bg-stone-50 text-stone-700 border border-[#E7E0D5] text-xs sm:text-sm font-semibold cursor-pointer"
-              >
-                {copiedPrayer ? t.salvation.copied : t.salvation.copyPrayer}
-              </button>
-            </div>
-
-            {/* Next Steps */}
-            <div className="pt-6 border-t border-[#E2D7C8] space-y-3 text-left">
-              <h4 className="font-sans font-bold text-xs uppercase tracking-widest text-[#14532D]">
-                {t.salvation.nextStepsTitle}
-              </h4>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                {activeContent.salvationPrayerNextSteps.map((s, idx) => (
-                  <div key={idx} className="p-4 rounded-xl bg-white border border-[#E7E0D5] text-xs space-y-1">
-                    <span className="font-bold text-[#14532D] block font-sans">{s.title}</span>
-                    <p className="text-stone-600 font-serif leading-relaxed">{s.desc}</p>
-                  </div>
-                ))}
+        {/* CONTACT SECTION */}
+        <section id="kontakt" className="bg-[#FBF9F5]">
+          <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+            <div className="lg:col-span-5 space-y-6 text-left">
+              <div className="space-y-2.5">
+                <h2 className="font-editorial text-4xl sm:text-[2.75rem] font-semibold text-[#1F1D1A] leading-[1.1]">
+                  {t.contact.title}
+                </h2>
+                <p className="font-serif text-[1.0625rem] leading-[1.75] text-[#45413B]">
+                  {t.contact.subtitle}
+                </p>
               </div>
-            </div>
-          </div>
 
-          {/* Lord's Prayer */}
-          <div className="bg-[#F5F0E6] p-8 sm:p-10 rounded-3xl border border-[#E2D7C8] space-y-6">
-            <div className="flex items-center justify-between border-b border-[#E2D7C8] pb-4">
-              <div className="text-left">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#14532D] font-sans">
-                  {t.lordPrayer.badge}
-                </span>
-                <h3 className="text-2xl font-serif font-bold text-[#1C1917]">
-                  {activeContent.lordPrayer.title}
-                </h3>
-              </div>
-              <button
-                onClick={toggleSpeechLordPrayer}
-                className="p-3 rounded-xl bg-white text-[#14532D] hover:bg-stone-50 transition-colors cursor-pointer border border-[#E2D7C8]"
-              >
-                {isSpeakingLordPrayer ? <VolumeX className="w-5 h-5" /> : <Volume2 className="w-5 h-5" />}
-              </button>
-            </div>
-
-            <div className="p-6 sm:p-8 bg-white rounded-2xl border border-[#E7E0D5] font-serif text-lg leading-relaxed text-[#1C1917] whitespace-pre-line italic text-left">
-              {activeContent.lordPrayer.text}
-            </div>
-
-            <div className="flex items-center justify-between text-xs text-stone-500 font-sans">
-              <span>{activeContent.lordPrayer.ref}</span>
-              <button
-                onClick={handleCopyLordPrayer}
-                className="font-bold text-[#14532D] hover:underline cursor-pointer"
-              >
-                {copiedLordPrayer ? t.salvation.copied : (lang === 'en' ? 'Copy prayer' : 'Kopeeri palve')}
-              </button>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Contact Section */}
-      <section id="kontakt" className="py-16 sm:py-20 bg-[#FAF7F2]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-10">
-          
-          <div className="text-center space-y-2 max-w-2xl mx-auto">
-            <span className="text-xs uppercase tracking-widest font-bold text-[#14532D] font-sans">
-              {t.contact.badge}
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1C1917]">
-              {t.contact.title}
-            </h2>
-            <p className="text-sm font-serif text-stone-600">
-              {t.contact.subtitle}
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            
-            <div className="bg-white p-8 rounded-3xl border border-[#E7E0D5] shadow-2xs space-y-4 text-left">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#14532D] text-white flex items-center justify-center">
-                  <Mail className="w-5 h-5" />
+              <div className="pt-5 border-t border-[#E2DDD3] space-y-3">
+                <div className="flex items-center justify-between gap-3">
+                  <a
+                    href={`mailto:${activeContent.contactEmail}`}
+                    className="inline-flex items-center gap-2 font-serif text-lg text-[#16472A] hover:underline underline-offset-4"
+                  >
+                    <Mail className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{activeContent.contactEmail}</span>
+                  </a>
+                  <button
+                    onClick={handleCopyEmail}
+                    className="text-xs font-sans text-[#5A5650] hover:text-[#16472A] cursor-pointer inline-flex items-center gap-1"
+                    aria-label={t.contact.copyEmail}
+                  >
+                    {copiedEmail ? <Check className="w-3.5 h-3.5 text-[#16472A]" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedEmail ? t.contact.copiedEmail : lang === 'en' ? 'Copy' : 'Kopeeri'}</span>
+                  </button>
                 </div>
-                <div>
-                  <h4 className="font-serif font-bold text-lg text-[#1C1917]">{t.contact.emailTitle}</h4>
-                  <p className="text-xs text-stone-500 font-sans">{t.contact.emailSub}</p>
-                </div>
+                <p className="text-[0.875rem] font-serif text-[#5A5650]">
+                  {t.contact.responseTime}
+                </p>
               </div>
-
-              <div className="p-4 rounded-xl bg-[#FAF7F2] border border-[#E7E0D5] flex items-center justify-between">
-                <a href={`mailto:${activeContent.contactEmail}`} className="font-mono text-base font-bold text-[#14532D] hover:underline">
-                  {activeContent.contactEmail}
-                </a>
-                <button
-                  onClick={handleCopyEmail}
-                  className="p-2 rounded-lg bg-white border border-[#E7E0D5] text-[#14532D] hover:bg-stone-50 text-xs font-bold cursor-pointer"
-                >
-                  {copiedEmail ? <Check className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
-                </button>
-              </div>
-
-              <p className="text-xs font-serif text-stone-600 leading-relaxed">
-                {t.contact.responseTime}
-              </p>
             </div>
 
-            <div className="bg-white p-8 rounded-3xl border border-[#E7E0D5] shadow-2xs text-left">
+            <div className="lg:col-span-7 text-left">
               {formSent ? (
-                <div className="text-center py-8 space-y-3">
-                  <h4 className="font-serif font-bold text-xl text-[#1C1917]">{t.contact.formSuccess}</h4>
-                  <button 
-                    onClick={() => setFormSent(false)} 
-                    className="text-xs font-sans font-bold text-[#14532D] underline pt-2 cursor-pointer"
+                <div className="py-10 border-y border-[#E2DDD3] space-y-4">
+                  <h3 className="font-editorial text-3xl font-semibold text-[#16472A]">
+                    {t.contact.formSuccess}
+                  </h3>
+                  <button
+                    onClick={() => setFormSent(false)}
+                    className="text-sm font-sans font-medium text-[#16472A] border-b border-[#16472A] pb-0.5 cursor-pointer"
                   >
                     {t.contact.sendAnother}
                   </button>
                 </div>
               ) : (
-                <form onSubmit={handleContactSubmit} className="space-y-4">
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 font-sans mb-1">{t.contact.nameLabel}</label>
-                    <input
-                      type="text"
-                      required
-                      placeholder={t.contact.namePlaceholder}
-                      value={formData.name}
-                      onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#E7E0D5] text-sm focus:ring-2 focus:ring-[#14532D] focus:outline-none bg-[#FAF7F2]"
-                    />
+                <form onSubmit={handleContactSubmit} className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                    <div>
+                      <label htmlFor="contact-name" className="block text-[0.8125rem] font-sans font-medium text-[#35322D] mb-2">
+                        {t.contact.nameLabel}
+                      </label>
+                      <input
+                        id="contact-name"
+                        type="text"
+                        required
+                        placeholder={t.contact.namePlaceholder}
+                        value={formData.name}
+                        onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                        className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#CFC8BB] text-[1rem] font-serif text-[#1F1D1A] placeholder:text-[#8A8378] focus:border-[#16472A] focus:outline-none"
+                      />
+                    </div>
+                    <div>
+                      <label htmlFor="contact-email" className="block text-[0.8125rem] font-sans font-medium text-[#35322D] mb-2">
+                        {t.contact.emailLabel}
+                      </label>
+                      <input
+                        id="contact-email"
+                        type="email"
+                        required
+                        placeholder={t.contact.emailPlaceholder}
+                        value={formData.email}
+                        onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                        className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#CFC8BB] text-[1rem] font-serif text-[#1F1D1A] placeholder:text-[#8A8378] focus:border-[#16472A] focus:outline-none"
+                      />
+                    </div>
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-stone-700 font-sans mb-1">{t.contact.emailLabel}</label>
-                    <input
-                      type="email"
-                      required
-                      placeholder={t.contact.emailPlaceholder}
-                      value={formData.email}
-                      onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#E7E0D5] text-sm focus:ring-2 focus:ring-[#14532D] focus:outline-none bg-[#FAF7F2]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-bold text-stone-700 font-sans mb-1">{t.contact.msgLabel}</label>
+                    <label htmlFor="contact-message" className="block text-[0.8125rem] font-sans font-medium text-[#35322D] mb-2">
+                      {t.contact.msgLabel}
+                    </label>
                     <textarea
-                      rows={3}
+                      id="contact-message"
+                      rows={4}
                       required
                       placeholder={t.contact.msgPlaceholder}
                       value={formData.message}
                       onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                      className="w-full px-4 py-2.5 rounded-xl border border-[#E7E0D5] text-sm focus:ring-2 focus:ring-[#14532D] focus:outline-none bg-[#FAF7F2]"
+                      className="w-full px-0 py-2.5 bg-transparent border-0 border-b border-[#CFC8BB] text-[1rem] font-serif text-[#1F1D1A] placeholder:text-[#8A8378] focus:border-[#16472A] focus:outline-none resize-y"
                     />
                   </div>
+                  {formError && (
+                    <p role="alert" className="text-sm text-red-700 font-sans">
+                      {formError}
+                    </p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-[#14532D] hover:bg-[#0F3D24] text-white font-semibold text-sm transition-colors cursor-pointer shadow-2xs flex items-center justify-center gap-2"
+                    disabled={isSendingForm}
+                    className="px-7 py-3 bg-[#16472A] hover:bg-[#113821] text-[#FBF9F5] font-sans font-medium text-sm transition-colors cursor-pointer inline-flex items-center gap-2"
                   >
-                    <Send className="w-4 h-4" />
-                    <span>{t.contact.sendBtn}</span>
+                    <Send className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{isSendingForm ? t.contact.sending : t.contact.sendBtn}</span>
                   </button>
                 </form>
               )}
             </div>
-
           </div>
-
-        </div>
-      </section>
-
-      {/* Footer with Merchant Compliance & Legal Links */}
+        </section>
       </main>
-      <footer className="bg-white border-t border-[#E7E0D5] py-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-          
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 text-xs text-stone-600 font-sans">
-            
-            <div className="flex flex-col sm:flex-row items-center gap-4">
-              <BrandLogo size="sm" />
-              <div className="text-left space-y-0.5 border-l border-stone-200 pl-4">
-                <span className="font-bold text-stone-900 block font-serif">Saagu Valgus OÜ</span>
-                <span>Reg. kood: 16842102 · info@saaguvalgus.eu</span>
-                <span className="block text-[11px] text-stone-500">© {new Date().getFullYear()}. Kõik õigused kaitstud.</span>
-              </div>
-            </div>
 
-            {/* Legal & Compliance Footer Links for Bank Links / Payment Providers */}
-            <div className="flex flex-wrap items-center gap-4 text-xs font-semibold">
-              <button 
-                onClick={() => openLegalModal('privacy')} 
-                className="hover:text-[#14532D] underline cursor-pointer flex items-center gap-1"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 text-[#14532D]" />
-                <span>Privaatsuspoliitika</span>
-              </button>
-
-              <span>·</span>
-
-              <button 
-                onClick={() => openLegalModal('terms')} 
-                className="hover:text-[#14532D] underline cursor-pointer flex items-center gap-1"
-              >
-                <FileText className="w-3.5 h-3.5 text-[#14532D]" />
-                <span>Müügi- ja kasutustingimused</span>
-              </button>
-
-              <span>·</span>
-
-              <button 
-                onClick={() => openLegalModal('delivery')} 
-                className="hover:text-[#14532D] underline cursor-pointer flex items-center gap-1"
-              >
-                <CreditCard className="w-3.5 h-3.5 text-[#14532D]" />
-                <span>Makseviisid & Tarne</span>
-              </button>
-            </div>
-
-            {/* Navigation & Admin Link */}
-            <div className="flex items-center gap-4 font-semibold">
-              <button 
-                onClick={openAdmin} 
-                className="hover:text-[#14532D] cursor-pointer border border-[#E7E0D5] px-3 py-1.5 rounded-lg bg-[#FAF7F2] text-xs"
-              >
-                {t.footer.adminLink}
-              </button>
-            </div>
-
+      {/* Quiet Editorial Footer */}
+      <footer className="bg-[#FFFFFF] border-t border-[#E2DDD3] py-10">
+        <div className="site-container max-w-6xl mx-auto px-5 sm:px-8 flex flex-col sm:flex-row items-center justify-between gap-5 text-[0.8125rem] text-[#5A5650] font-sans">
+          <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4">
+            <BrandLogo size="sm" />
+            <span aria-hidden="true" className="hidden sm:inline text-[#C8C1B4]">·</span>
+            <span>info@saaguvalgus.eu</span>
+            <span aria-hidden="true" className="hidden sm:inline text-[#C8C1B4]">·</span>
+            <span className="tabular-nums">© {new Date().getFullYear()}</span>
           </div>
 
+          <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
+            <button
+              onClick={() => setIsPublicationsOpen(true)}
+              className="hover:text-[#16472A] cursor-pointer"
+            >
+              {t.nav.publications}
+            </button>
+            <button
+              onClick={() => openLegalModal('privacy')}
+              className="hover:text-[#16472A] cursor-pointer"
+            >
+              Privaatsuspoliitika
+            </button>
+            <button
+              onClick={() => openLegalModal('terms')}
+              className="hover:text-[#16472A] cursor-pointer"
+            >
+              Kasutustingimused
+            </button>
+            <button
+              onClick={openAdmin}
+              className="text-[#78726A] hover:text-[#16472A] cursor-pointer"
+            >
+              {t.footer.adminLink}
+            </button>
+          </div>
         </div>
       </footer>
 
-      {/* Publications Modal */}
       <PublicationsModal
         isOpen={isPublicationsOpen}
         onClose={() => setIsPublicationsOpen(false)}
@@ -1749,13 +1675,11 @@ export default function App() {
         lang={lang}
       />
 
-      {/* Merchant Compliance Legal Modal */}
       <LegalModal
         isOpen={isLegalModalOpen}
         onClose={() => setIsLegalModalOpen(false)}
         initialTab={legalModalTab}
       />
-
     </div>
   );
 }

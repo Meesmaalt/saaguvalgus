@@ -3,8 +3,8 @@ import { SiteContent } from './types';
 export type Language = 'et' | 'en';
 
 export const SITE_CONTENT_EN: SiteContent = {
-  brandName: 'Let There Be Light Publishing',
-  brandTagline: 'Publishing spiritual literature, life-transforming testimonies, and evangelistic materials.',
+  brandName: 'Saagu Valgus',
+  brandTagline: 'Answers to life\'s core questions, spiritual truth, life-transforming testimonies, warning tract, and prayers.',
   contactEmail: 'info@saaguvalgus.eu',
   heroBadge: 'Light or darkness?',
   heroTitle: 'Light or',
@@ -285,59 +285,10 @@ God loves you and offers salvation through His Son Jesus Christ!
     }
   ],
 
-  publisherStoryTitle: 'The Story of Let There Be Light Publishing',
-  publisherStoryText: 'Let There Be Light Publishing was born out of a deep yearning to bring clear, uncompromised, and life-transforming Christian literature to people. Our mission is to publish books, tracts, and evangelistic materials that open eyes, deliver people from darkness, and guide them into a living relationship with Jesus Christ.',
+  publisherStoryTitle: '',
+  publisherStoryText: '',
 
-  books: [
-    {
-      id: 'laps-ja-jumal',
-      title: 'Child and God',
-      author: 'Let There Be Light Publishing',
-      category: 'Children\'s Book',
-      description: 'In "Child and God", children from Christian families share their authentic experiences with God—how they see their Creator, what He has done in their lives, and how He answers their prayers.',
-      highlights: [
-        'Heartfelt experiences of children with their loving Creator',
-        'Inspiring stories of answered prayers and daily protection',
-        'Warm, beautifully illustrated book for the whole family'
-      ],
-      isFeatured: true,
-      isPreOrder: true,
-      preOrderNote: 'In Preparation',
-      releaseDate: 'In Preparation'
-    },
-    {
-      id: 'ma-olin-saatana-vang',
-      title: 'I Was Satan\'s Prisoner',
-      author: 'Let There Be Light Publishing',
-      category: 'True Story of Deliverance',
-      description: 'The gripping, true testimony of a person deeply entangled in occultism and witchcraft, whom Jesus Christ miraculously and completely set free.',
-      highlights: [
-        'An honest look at the real spiritual cost of esotericism and occultism',
-        'The supreme authority of Jesus Christ\'s cross over all dark forces',
-        'A practical guide to forgiveness, deliverance, and a brand new life'
-      ],
-      isFeatured: true,
-      isPreOrder: true,
-      preOrderNote: 'In Preparation',
-      releaseDate: 'In Preparation'
-    },
-    {
-      id: 'saagu-valgus-raamat',
-      title: 'Let There Be Light: Truth and Freedom',
-      author: 'Let There Be Light Publishing',
-      category: 'Spiritual Guide / New Publication',
-      description: 'A comprehensive new handbook that addresses deep spiritual questions, deliverance from darkness, and living in the radiant grace of God.',
-      highlights: [
-        'In-depth answers to 3 core questions and esoteric dangers',
-        'Complete guide to cleansing your home and spiritual atmosphere',
-        'Authentic healing and deliverance testimonies'
-      ],
-      isFeatured: true,
-      isPreOrder: true,
-      preOrderNote: 'In Preparation',
-      releaseDate: 'In Preparation'
-    }
-  ],
+  books: [],
 
   support: {
     title: 'If this website has been a blessing to You, You may support its work here:',
@@ -348,10 +299,10 @@ God loves you and offers salvation through His Son Jesus Christ!
     bankName: 'LHV Bank',
     swift: 'LHVBEE22',
     reference: 'Support / Donation',
-    explanation: 'Ministry and website support',
+    explanation: 'Website and ministry support',
     paypalEmail: 'kairioja777@proton.me',
     paypalNote: 'or by making a donation to the PayPal account:',
-    bookSalesNote: 'Book sales and publications distribution are invoiced through Saagu Valgus OÜ.',
+    bookSalesNote: '',
     supportGoals: []
   },
 
@@ -403,14 +354,14 @@ export const UI_TRANSLATIONS = {
     langName: 'Eesti',
     switchLang: 'Muuda keelt',
     nav: {
-      topics: 'Teemad',
+      topics: 'Põhiküsimused',
       cleanHome: 'Puhas kodu',
       testimonials: 'Tunnistused',
-      books: 'Raamatud',
+      books: 'Hoiatav trükis',
       support: 'Toeta',
       prayer: 'Päästepalve',
       contact: 'Kontakt',
-      publications: 'Trükised (PDF)',
+      publications: 'Hoiatav trükis',
       admin: 'Admin'
     },
     hero: {
@@ -452,14 +403,14 @@ export const UI_TRANSLATIONS = {
       featured: 'Soovitatud'
     },
     publicationsBanner: {
-      badge: '',
+      badge: 'Tasuta PDF',
       sub: 'Laadi alla ja prindi tasuta',
-      title: 'Trükised & Materjalid',
-      desc: 'Nõiduse, new age ehk uusvaimsuse ja jooga eest hoiatava trükise (A4 formaat, kahepoolne) PDF failid soovi korral allalaadimiseks ja/või väljaprintimiseks',
-      openBtn: 'Ava Trükised'
+      title: 'Hoiatav trükis',
+      desc: 'Nõiduse, new age ehk uusvaimsuse ja jooga eest hoiatava trükise (A4 formaat, kahepoolne) PDF-failid allalaadimiseks ja väljaprintimiseks.',
+      openBtn: 'Ava hoiatav trükis'
     },
     support: {
-      badge: 'Kirjastustöö toetus',
+      badge: 'Toetus',
       bankDetails: 'Panga rekvisiidid annetuseks:',
       recipient: 'Saaja:',
       account: 'Konto (IBAN):',
@@ -480,11 +431,11 @@ export const UI_TRANSLATIONS = {
       badge: 'Jeesuse õpetatud palve'
     },
     contact: {
-      badge: 'Võta ühendust',
-      title: 'Võta ühendust kirjastusega',
-      subtitle: 'Oleme olemas, kui sul on küsimusi trükiste, raamatute tellimise, levitamise või koostöö kohta.',
+      badge: 'Kontakt',
+      title: 'Võta ühendust',
+      subtitle: 'Kirjuta meile, kui soovid jagada oma tunnistust, küsida hoiatava trükise kohta või palvetuge.',
       emailTitle: 'E-post',
-      emailSub: 'Otsene kontakt meeskonnaga',
+      emailSub: 'Otsene kontakt',
       copyEmail: 'Kopeeri e-post',
       copiedEmail: 'Kopeeritud!',
       responseTime: 'Vastame kirjadele tavaliselt 1–2 tööpäeva jooksul.',
@@ -494,8 +445,8 @@ export const UI_TRANSLATIONS = {
       namePlaceholder: 'Sinu nimi',
       emailLabel: 'E-post',
       emailPlaceholder: 'sinu@email.ee',
-      msgLabel: 'Sõnum või koostöösoov',
-      msgPlaceholder: 'Kirjuta oma küsimus või soov siia...',
+      msgLabel: 'Sõnum',
+      msgPlaceholder: 'Kirjuta oma küsimus, tunnistus või palvesoov siia...',
       sendBtn: 'Saada sõnum',
       sending: 'Saadan...'
     },
@@ -520,9 +471,9 @@ export const UI_TRANSLATIONS = {
       close: 'Sulge aken'
     },
     publicationsModal: {
-      title: 'Trükised',
-      badge: 'PDF & Lugemine',
-      subtitle: 'Nõiduse, new age ehk uusvaimsuse ja jooga eest hoiatava trükise PDF failid',
+      title: 'Hoiatav trükis',
+      badge: 'PDF & Printimine',
+      subtitle: 'Nõiduse, new age ehk uusvaimsuse ja jooga eest hoiatava trükise PDF-failid',
       searchPlaceholder: 'Otsi trükist...',
       allCategories: 'Kõik',
       page: 'Lehekülg',
@@ -540,9 +491,9 @@ export const UI_TRANSLATIONS = {
       document: 'Dokument:'
     },
     footer: {
-      tagline: 'Vaimuliku kirjanduse, elumuutvate tunnistuste ja evangeelsete materjalide kirjastamine Eestis.',
+      tagline: 'Vastused elu põhiküsimustele, elumuutvad tunnistused, hoiatav trükis ja palved.',
       rights: 'Kõik õigused kaitstud.',
-      adminLink: 'Administraatori sisselogimine',
+      adminLink: 'Admin',
       backToTop: 'Tagasi üles'
     }
   },
@@ -550,14 +501,14 @@ export const UI_TRANSLATIONS = {
     langName: 'English',
     switchLang: 'Switch language',
     nav: {
-      topics: 'Topics',
+      topics: 'Questions',
       cleanHome: 'Clean Home',
       testimonials: 'Testimonies',
-      books: 'Books',
+      books: 'Warning Tract',
       support: 'Support',
-      prayer: 'Salvation Prayer',
+      prayer: 'Prayer',
       contact: 'Contact',
-      publications: 'Publications (PDF)',
+      publications: 'Warning Tract',
       admin: 'Admin'
     },
     hero: {
@@ -599,14 +550,14 @@ export const UI_TRANSLATIONS = {
       featured: 'Featured'
     },
     publicationsBanner: {
-      badge: '',
+      badge: 'Free PDF',
       sub: 'Download and print for free',
-      title: 'Tracts & Materials',
-      desc: 'PDF files of a double-sided A4 warning tract cautioning against witchcraft, New Age spirituality, and yoga, available for download and/or printing upon request.',
-      openBtn: 'Open Publications'
+      title: 'Warning Tract',
+      desc: 'PDF files of a double-sided A4 tract warning against witchcraft, New Age spirituality, and yoga, ready to download and print.',
+      openBtn: 'Open Warning Tract'
     },
     support: {
-      badge: 'Publishing Ministry Support',
+      badge: 'Support',
       bankDetails: 'Bank Transfer Details for Donations:',
       recipient: 'Recipient:',
       account: 'Account (IBAN):',
@@ -627,11 +578,11 @@ export const UI_TRANSLATIONS = {
       badge: 'The Prayer Taught by Jesus'
     },
     contact: {
-      badge: 'Get in Touch',
-      title: 'Contact the Publisher',
-      subtitle: 'We are here if you have questions about books, literature orders, distribution, or ministry cooperation.',
+      badge: 'Contact',
+      title: 'Get in Touch',
+      subtitle: 'Write to us if you would like to share your testimony, ask about the warning tract, or request prayer.',
       emailTitle: 'Email',
-      emailSub: 'Direct contact with our team',
+      emailSub: 'Direct contact',
       copyEmail: 'Copy Email',
       copiedEmail: 'Copied!',
       responseTime: 'We usually respond to messages within 1–2 business days.',
@@ -641,8 +592,8 @@ export const UI_TRANSLATIONS = {
       namePlaceholder: 'Your full name',
       emailLabel: 'Email Address',
       emailPlaceholder: 'you@email.com',
-      msgLabel: 'Message or inquiry',
-      msgPlaceholder: 'Write your question or request here...',
+      msgLabel: 'Message',
+      msgPlaceholder: 'Write your question, testimony, or prayer request here...',
       sendBtn: 'Send Message',
       sending: 'Sending...'
     },
@@ -667,10 +618,10 @@ export const UI_TRANSLATIONS = {
       close: 'Close Window'
     },
     publicationsModal: {
-      title: 'Publications',
-      badge: 'PDF & Reading',
-      subtitle: 'Warning tracts against witchcraft, New Age, and yoga in PDF format',
-      searchPlaceholder: 'Search publication...',
+      title: 'Warning Tract',
+      badge: 'PDF & Print',
+      subtitle: 'Warning tract against witchcraft, New Age, and yoga in PDF format',
+      searchPlaceholder: 'Search tract...',
       allCategories: 'All',
       page: 'Page',
       of: '/',
@@ -687,9 +638,9 @@ export const UI_TRANSLATIONS = {
       document: 'Document:'
     },
     footer: {
-      tagline: 'Publishing spiritual literature, life-transforming testimonies, and evangelistic materials.',
+      tagline: 'Answers to life\'s core questions, testimonies, warning tract, and prayers.',
       rights: 'All rights reserved.',
-      adminLink: 'Administrator Login',
+      adminLink: 'Admin',
       backToTop: 'Back to Top'
     }
   }

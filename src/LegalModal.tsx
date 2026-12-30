@@ -55,10 +55,10 @@ export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, initial
             <Building2 className="w-6 h-6 text-amber-300" />
             <div>
               <h3 className="font-serif font-bold text-xl leading-tight">
-                Saagu Valgus OÜ — Õiguslik info & Müügitingimused
+                Saagu Valgus — Privaatsus ja kasutustingimused
               </h3>
               <p className="text-xs text-emerald-200 font-sans mt-0.5">
-                Reg. kood: 16842102 · e-post: info@saaguvalgus.eu
+                e-post: info@saaguvalgus.eu
               </p>
             </div>
           </div>
@@ -94,19 +94,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, initial
             }`}
           >
             <FileText className="w-4 h-4 text-[#14532D]" />
-            <span>Müügi- ja kasutustingimused</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab('delivery')}
-            className={`px-4 py-2.5 rounded-t-xl border-t border-x transition-colors cursor-pointer flex items-center gap-2 ${
-              activeTab === 'delivery'
-                ? 'bg-white border-[#E7E0D5] text-[#14532D] font-bold border-b-white -mb-px'
-                : 'border-transparent text-stone-600 hover:text-stone-900'
-            }`}
-          >
-            <CreditCard className="w-4 h-4 text-[#14532D]" />
-            <span>Makseviisid & Tarne</span>
+            <span>Kasutustingimused</span>
           </button>
         </div>
 
@@ -171,39 +159,32 @@ export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, initial
             </div>
           )}
 
-          {/* TAB 2: MÜÜGITINGIMUSED */}
+          {/* TAB 2: KASUTUSTINGIMUSED */}
           {activeTab === 'terms' && (
             <div className="space-y-6">
               <div className="border-b border-stone-200 pb-4">
-                <h4 className="text-2xl font-bold font-serif text-[#1C1917]">E-poe ja Kirjastuse Müügitingimused</h4>
-                <p className="text-xs text-stone-500 font-sans mt-1">Kehtiv alates: 2026 · Saagu Valgus OÜ</p>
+                <h4 className="text-2xl font-bold font-serif text-[#1C1917]">Veebilehe kasutustingimused</h4>
+                <p className="text-xs text-stone-500 font-sans mt-1">Kehtiv alates: 2026 · Saagu Valgus</p>
               </div>
 
               <section className="space-y-2">
                 <h5 className="font-bold text-lg text-[#14532D] font-serif">1. Üldsätted</h5>
                 <p>
-                  Käesolevad müügitingimused kehtivad veebilehelt <strong>saaguvalgus.eu</strong> ostetavate raamatute ja trükiste ostu-müügilepingutele. Müüja on <strong>Saagu Valgus OÜ</strong> (registrikood: 16842102, e-post: info@saaguvalgus.eu).
+                  Käesolevad kasutustingimused kehtivad veebilehe <strong>saaguvalgus.eu</strong> kasutamisel. Küsimuste korral võtke ühendust e-posti aadressil <strong>info@saaguvalgus.eu</strong>.
                 </p>
               </section>
 
               <section className="space-y-2">
-                <h5 className="font-bold text-lg text-[#14532D] font-serif">2. Hinnad ja Maksetingimused</h5>
+                <h5 className="font-bold text-lg text-[#14532D] font-serif">2. Sisu ja trükiste jagamine</h5>
                 <p>
-                  Kõik veebilehel näidatud hinnad on eurodes (€). Ostu eest tasumine toimub turvaliselt pangalinkide kaudu või pangaülekandega Saagu Valgus OÜ arvelduskontole.
+                  Lehel avaldatud hoiatavat trükist (PDF) võib tasuta alla laadida, välja printida ja teistega muutmata kujul jagada.
                 </p>
               </section>
 
               <section className="space-y-2">
-                <h5 className="font-bold text-lg text-[#14532D] font-serif">3. Taganemisõigus (14 päeva)</h5>
+                <h5 className="font-bold text-lg text-[#14532D] font-serif">3. Vabatahtlik toetus</h5>
                 <p>
-                  Vastavalt võlaõigusseadusele on tarbijal õigus e-poest ostetud füüsilisest kaubast taganeda 14 päeva jooksul alates kauba kättesaamisest. Taganemisõiguse kasutamiseks tuleb esitada avaldus e-posti aadressile info@saaguvalgus.eu. Tagastatav kaup peab olema kasutamata ja originaalpakendis.
-                </p>
-              </section>
-
-              <section className="space-y-2">
-                <h5 className="font-bold text-lg text-[#14532D] font-serif">4. Pretensiooni esitamise õigus ja vaidlused</h5>
-                <p>
-                  Müüja vastutab müüdud kauba lepingutingimustele mittevastavuse või puuduste eest vastavalt kehtivale seadusandlusele. Vaidlused lahendatakse läbirääkimiste teel. Kokkuleppe mittesaavutamisel on ostjal õigus pöörduda Tarbijakaitse ja Tehnilise Järelevalve Ameti tarbijavaidluste komisjoni poole.
+                  Veebilehe tegevuse toetamine pangaülekande või PayPali kaudu on täielikult vabatahtlik.
                 </p>
               </section>
             </div>
@@ -250,7 +231,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({ isOpen, onClose, initial
 
         {/* Modal Footer */}
         <div className="px-6 py-4 bg-[#FAF7F2] border-t border-[#E7E0D5] flex items-center justify-between text-xs font-sans text-stone-600">
-          <span>Saagu Valgus OÜ · info@saaguvalgus.eu</span>
+          <span>Saagu Valgus · info@saaguvalgus.eu</span>
           <button
             onClick={onClose}
             className="px-5 py-2 rounded-xl bg-[#14532D] text-white hover:bg-[#0F3D24] font-semibold cursor-pointer transition-colors"
